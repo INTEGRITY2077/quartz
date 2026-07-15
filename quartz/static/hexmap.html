@@ -8362,10 +8362,22 @@ function onRoute(){
 addEventListener('hashchange', onRoute);
 
 let lastSwitch=0;
+let floorHits=0, lastFloor=0;
 function zoomAt(k, px, py){
   const minS=Math.min(innerWidth/1820, innerHeight/1213); // 하한 = 목업 전체 보기
   const ns=Math.min(4, Math.max(minS, scale*k));
-  if(ns<=minS+1e-6 && k<1){ fitAll(); semantic(); return; } // 바닥 = 전체 맞춤으로 스냅
+  if(ns<=minS+1e-6 && k<1){
+    fitAll();
+    // 바닥에서 줌아웃을 이어가면(3틱) 상위 렌즈로 복귀
+    floorHits=(Date.now()-lastFloor<800)?floorHits+1:1; lastFloor=Date.now();
+    if(floorHits>=3 && Date.now()-lastSwitch>700){
+      floorHits=0; lastSwitch=Date.now();
+      if(lensKey==='board'||lensKey==='ledger') route('#/'+lensParts[0]);
+      else if(lensKey!=='overview') route('#/');
+    }
+    return;
+  }
+  floorHits=0;
   tx=px-(px-tx)*ns/scale; ty=py-(py-ty)*ns/scale;
   scale=ns; applyT(); semantic();
 }
