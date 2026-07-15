@@ -263,11 +263,16 @@ function bind(root, key, parts){
   const tl=byName(root,'legend:typed-edges'); if(tl) tl.remove();
   allName(root,'^="xedge"').forEach(el=>el.remove());
   // 사건 단추 전부: 흰 바탕·검정 글자·merge 크기(24px/15px)·정중앙 (유저 지시)
+  // 좌표 = 관계 카드쌍의 정확한 중점 (선 위 정중앙, 선은 양옆으로 이어져 보임)
+  const CHIP_POS={supersede:[933,193],split:[1048,543],derive:[1423,294],revise:[1163,723],retire:[1553,606],reclassify:[1553,726]};
   allName(root,'^="lineage-event-button:"').forEach(el=>{
     el.style.cssText+=';background:#FFFFFF;border:1.2px solid #26221A33;height:24px;width:auto;padding:0 10px;display:flex;align-items:center;justify-content:center;';
     el.querySelectorAll('div,span').forEach(lb=>{
       lb.style.cssText+=';color:#26221A;font-size:15px;width:auto;height:auto;line-height:normal;display:block;';
     });
+    const nm=el.getAttribute('data-pencil-name').split(':')[1];
+    if(CHIP_POS[nm]){ const [cx,cy]=CHIP_POS[nm];
+      el.style.left=cx+'px'; el.style.top=cy+'px'; el.style.transform='translate(-50%,-50%)'; }
   });
   for(const pfx of ['lg-ev:','lg-type:']){
     allName(root,'^="'+pfx+'"').forEach(el=>{
