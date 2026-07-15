@@ -407,14 +407,14 @@ function applyF(){
   if(fieldInner) fieldInner.style.transform=`translate(${ix}px,${iy}px) scale(${iScale})`;
   const zt=stage.querySelector('[data-pencil-name="zt"]');
   if(zt) zt.textContent=iScale.toFixed(1)+'x';
-  // 미니맵 뷰포트 = 확장 캔버스 기준 실시간 추적 (디자인의 viewport 요소 재사용)
+  // 미니맵 뷰포트: 축소판이 그리는 본 필드(1820×1105) 좌표계 기준 + 박스 클램프
+  // → 최소 배율(전체 보기)에선 정확히 풀 박스
   const vp=stage.querySelector('[data-pencil-name="viewport"]');
   if(vp){
-    const CW=1820+2*PADX, CH=1105+2*PADY;
-    const vx=(-ix/iScale+PADX)/CW, vy=(-iy/iScale+PADY)/CH;
-    const vw=(1820/iScale)/CW, vh=(1105/iScale)/CH;
-    vp.style.left=(vx*234).toFixed(1)+'px'; vp.style.top=(vy*162).toFixed(1)+'px';
-    vp.style.width=(vw*234).toFixed(1)+'px'; vp.style.height=(vh*162).toFixed(1)+'px';
+    const x0=Math.max(0, -ix/iScale), x1=Math.min(1820, (-ix+1820)/iScale);
+    const y0=Math.max(0, -iy/iScale), y1=Math.min(1105, (-iy+1105)/iScale);
+    vp.style.left=(x0/1820*234).toFixed(1)+'px'; vp.style.top=(y0/1105*162).toFixed(1)+'px';
+    vp.style.width=((x1-x0)/1820*234).toFixed(1)+'px'; vp.style.height=((y1-y0)/1105*162).toFixed(1)+'px';
   }
 }
 let floorHits=0, lastFloor=0;
