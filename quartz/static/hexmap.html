@@ -8,21 +8,23 @@
   header, footer { background:#FBFAF7; padding:0 26px; height:56px; flex:0 0 56px; display:flex; align-items:center; justify-content:space-between; }
   header { border-bottom:1px solid #E7E1D4; } footer { border-top:1px solid #E7E1D4; font-size:12.5px; color:#8A8578; }
   .brand { font-weight:700; font-size:17px; } .brand a { color:#26221A; text-decoration:none; }
-  .pathbar { background:#FFF; border:1px solid #D8D2C4; border-radius:4px; height:40px; width:640px; display:flex; align-items:center; padding:0 14px; font-family:'Roboto Mono',monospace; font-size:13.5px; color:#55504E; }
+  .pathbar { background:#FFF; border:1px solid #D8D2C4; border-radius:4px; height:40px; width:640px; display:flex; align-items:center; padding:0 14px; font-family:'Roboto Mono',monospace; font-size:13.5px; color:#55504E; gap:6px; }
+  .pathbar a { color:#55504E; text-decoration:none; } .pathbar a:hover { color:#26221A; text-decoration:underline; }
   #sea { flex:1; background:#C3D3DC; overflow:hidden; position:relative; }
   svg#map { width:100%; height:100%; cursor:grab; } svg#map:active { cursor:grabbing; }
   .tile:hover polygon { stroke:#26221A; stroke-width:2.6; }
-  #rail { position:absolute; left:16px; top:16px; width:320px; background:#FFF; border:1px solid #E2DCCF; border-radius:8px; padding:21px; display:flex; flex-direction:column; gap:16px; }
+  #rail { position:absolute; left:16px; top:16px; width:320px; max-height:calc(100% - 32px); overflow:auto; background:#FFF; border:1px solid #E2DCCF; border-radius:8px; padding:21px; display:flex; flex-direction:column; gap:16px; }
   .rh { font-family:'Roboto Mono',monospace; font-size:13px; letter-spacing:.7px; color:#8A8578; margin-bottom:5px; }
-  .tr { display:block; font-size:13.5px; color:#55504E; line-height:1.65; text-decoration:none; }
+  .tr { display:block; font-size:13.5px; color:#55504E; line-height:1.65; text-decoration:none; cursor:pointer; }
   .tr.b { color:#26221A; font-weight:600; } .tr.accent { color:#7A3B2E; font-weight:600; }
   .tr.leaf:hover { color:#26221A; text-decoration:underline; }
+  .tr.date { font-family:'Roboto Mono',monospace; font-size:12px; color:#7F9096; }
   .box { background:#FFF; border:1px solid #D8D2C4; border-radius:4px; padding:9px 12px; font-size:14px; color:#55504E; display:flex; justify-content:space-between; align-items:center; }
   .box.ph { color:#A8A090; }
-  .btn { background:#EFEAE0; border-radius:4px; padding:10px 0; text-align:center; font-weight:600; font-size:14px; color:#55504E; text-decoration:none; display:block; }
+  .btn { background:#EFEAE0; border-radius:4px; padding:10px 0; text-align:center; font-weight:600; font-size:14px; color:#55504E; text-decoration:none; display:block; cursor:pointer; }
   .st { display:flex; justify-content:space-between; font-size:13px; color:#55504E; line-height:1.8; }
   .st span:last-child { font-family:'Roboto Mono',monospace; color:#26221A; }
-  #legend { position:absolute; left:352px; bottom:16px; background:#FFF; border:1px solid #E2DCCF; border-radius:8px; padding:13px 15px; max-width:352px; }
+  #legend { position:absolute; left:352px; bottom:16px; background:#FFF; border:1px solid #E2DCCF; border-radius:8px; padding:13px 15px; max-width:560px; }
   #legend h2 { font-family:'Roboto Mono',monospace; font-size:11px; letter-spacing:.8px; color:#8A8578; margin-bottom:8px; }
   .chip { display:inline-block; margin:0 5px 6px 0; padding:2px 9px; border:1px solid #1783FF; border-radius:10px; background:#EAF3FF; color:#1783FF; font-family:'Roboto Mono',monospace; font-size:10.5px; font-weight:700; text-decoration:none; }
   .chip:hover { background:#1783FF; color:#fff; }
@@ -30,55 +32,278 @@
   #zoomers { position:absolute; right:22px; top:20px; display:flex; flex-direction:column; gap:8px; }
   #zoomers button { width:44px; height:36px; background:#FFF; border:1px solid #E2DCCF; border-radius:8px; font-size:17px; color:#55504E; cursor:pointer; }
   #zbadge { position:absolute; right:12px; top:50%; background:#fff; border:1px solid #E2DCCF; border-radius:18px; padding:7px 15px; font-family:'Roboto Mono',monospace; font-size:13px; color:#55504E; }
-  #minimap { position:absolute; right:16px; bottom:16px; width:234px; height:162px; background:#C7D7E3CC; border:1px solid #DED6C8; border-radius:6px; overflow:hidden; }
+  #minimap { position:absolute; right:16px; bottom:16px; width:234px; height:162px; background:#C7D7E3CC; border:1px solid #DED6C8; border-radius:6px; }
+  /* 확장 원장 (0.1.6 expanded-ledger 실측) */
+  #ledger { position:absolute; left:50%; transform:translateX(-50%); bottom:72px; width:1088px; max-width:calc(100% - 380px); height:230px; background:#F7FBFF; border:1.4px solid #1783FF; border-radius:10px; display:none; font-family:'Roboto Mono',monospace; }
+  #ledger .accent { position:absolute; top:0; left:0; right:0; height:4px; background:#1783FF; border-radius:10px 10px 0 0; }
+  #ledger .eyebrow { position:absolute; left:24px; top:18px; font-size:12px; font-weight:700; letter-spacing:.9px; color:#718792; }
+  #ledger .title { position:absolute; left:24px; top:36px; font-family:'Noto Sans KR',sans-serif; font-size:22px; font-weight:700; color:#1A1A1A; }
+  #ledger .status { position:absolute; top:38px; height:28px; padding:0 10px; display:flex; align-items:center; border-radius:14px; background:#EAF3FF; border:1.2px solid #1783FF; color:#1783FF; font-size:9.5px; font-weight:700; }
+  #ledger .close { position:absolute; right:16px; top:16px; width:32px; height:32px; border:1px solid #D1D5DB; border-radius:6px; background:#FFF; cursor:pointer; color:#55504E; }
+  #ledger .open { position:absolute; right:68px; top:35px; height:30px; padding:0 14px; display:flex; align-items:center; background:#1783FF; border-radius:6px; color:#FFF; font-size:10px; font-weight:700; text-decoration:none; }
+  #ledger .col { position:absolute; top:78px; bottom:10px; font-size:9.5px; line-height:1.9; color:#1A1A1A; }
+  #ledger .col h3 { font-size:11px; font-weight:700; letter-spacing:.8px; color:#718792; margin-bottom:6px; }
+  #ledger .col .missing { color:#A15C5C; font-weight:600; }
+  #ledger .col .blue { color:#1783FF; font-weight:700; }
+  #ledger .col .amber { color:#B45309; font-weight:700; }
+  #ledger .div { position:absolute; top:78px; height:132px; width:1px; background:#D1D5DB; }
+  .lcard { cursor:pointer; }
+  .lcard:hover rect.body { stroke-width:2.6; }
 </style></head><body>
-<header><div class="brand"><a href="/">openarms</a></div><div class="pathbar">openarms&nbsp;/&nbsp;HexMap</div><div style="width:120px"></div></header>
+<header><div class="brand"><a href="/">openarms</a></div><div class="pathbar" id="pathbar"></div><div style="width:120px"></div></header>
 <div id="sea">
-  <svg id="map" viewBox="0 0 1820 1105" xmlns="http://www.w3.org/2000/svg"><path d="M0 -78 L-39 -10 L-117 -10 L-156 -78 L-117 -146 L-39 -146 L0 -78 M234 -78 L195 -10 L117 -10 L78 -78 L117 -146 L195 -146 L234 -78 M468 -78 L429 -10 L351 -10 L312 -78 L351 -146 L429 -146 L468 -78 M702 -78 L663 -10 L585 -10 L546 -78 L585 -146 L663 -146 L702 -78 M936 -78 L897 -10 L819 -10 L780 -78 L819 -146 L897 -146 L936 -78 M1170 -78 L1131 -10 L1053 -10 L1014 -78 L1053 -146 L1131 -146 L1170 -78 M1404 -78 L1365 -10 L1287 -10 L1248 -78 L1287 -146 L1365 -146 L1404 -78 M1638 -78 L1599 -10 L1521 -10 L1482 -78 L1521 -146 L1599 -146 L1638 -78 M1872 -78 L1833 -10 L1755 -10 L1716 -78 L1755 -146 L1833 -146 L1872 -78 M117 -10 L78 57 L0 57 L-39 -10 L-0 -78 L78 -78 L117 -10 M351 -10 L312 57 L234 57 L195 -10 L234 -78 L312 -78 L351 -10 M585 -10 L546 57 L468 57 L429 -10 L468 -78 L546 -78 L585 -10 M819 -10 L780 57 L702 57 L663 -10 L702 -78 L780 -78 L819 -10 M1053 -10 L1014 57 L936 57 L897 -10 L936 -78 L1014 -78 L1053 -10 M1287 -10 L1248 57 L1170 57 L1131 -10 L1170 -78 L1248 -78 L1287 -10 M1521 -10 L1482 57 L1404 57 L1365 -10 L1404 -78 L1482 -78 L1521 -10 M1755 -10 L1716 57 L1638 57 L1599 -10 L1638 -78 L1716 -78 L1755 -10 M0 57 L-39 125 L-117 125 L-156 57 L-117 -10 L-39 -10 L0 57 M234 57 L195 125 L117 125 L78 57 L117 -10 L195 -10 L234 57 M468 57 L429 125 L351 125 L312 57 L351 -10 L429 -10 L468 57 M702 57 L663 125 L585 125 L546 57 L585 -10 L663 -10 L702 57 M936 57 L897 125 L819 125 L780 57 L819 -10 L897 -10 L936 57 M1170 57 L1131 125 L1053 125 L1014 57 L1053 -10 L1131 -10 L1170 57 M1404 57 L1365 125 L1287 125 L1248 57 L1287 -10 L1365 -10 L1404 57 M1638 57 L1599 125 L1521 125 L1482 57 L1521 -10 L1599 -10 L1638 57 M1872 57 L1833 125 L1755 125 L1716 57 L1755 -10 L1833 -10 L1872 57 M117 125 L78 192 L0 192 L-39 125 L-0 57 L78 57 L117 125 M351 125 L312 192 L234 192 L195 125 L234 57 L312 57 L351 125 M585 125 L546 192 L468 192 L429 125 L468 57 L546 57 L585 125 M819 125 L780 192 L702 192 L663 125 L702 57 L780 57 L819 125 M1053 125 L1014 192 L936 192 L897 125 L936 57 L1014 57 L1053 125 M1287 125 L1248 192 L1170 192 L1131 125 L1170 57 L1248 57 L1287 125 M1521 125 L1482 192 L1404 192 L1365 125 L1404 57 L1482 57 L1521 125 M1755 125 L1716 192 L1638 192 L1599 125 L1638 57 L1716 57 L1755 125 M0 192 L-39 260 L-117 260 L-156 192 L-117 125 L-39 125 L0 192 M234 192 L195 260 L117 260 L78 192 L117 125 L195 125 L234 192 M468 192 L429 260 L351 260 L312 192 L351 125 L429 125 L468 192 M702 192 L663 260 L585 260 L546 192 L585 125 L663 125 L702 192 M936 192 L897 260 L819 260 L780 192 L819 125 L897 125 L936 192 M1170 192 L1131 260 L1053 260 L1014 192 L1053 125 L1131 125 L1170 192 M1404 192 L1365 260 L1287 260 L1248 192 L1287 125 L1365 125 L1404 192 M1638 192 L1599 260 L1521 260 L1482 192 L1521 125 L1599 125 L1638 192 M1872 192 L1833 260 L1755 260 L1716 192 L1755 125 L1833 125 L1872 192 M117 260 L78 327 L0 327 L-39 260 L-0 192 L78 192 L117 260 M351 260 L312 327 L234 327 L195 260 L234 192 L312 192 L351 260 M585 260 L546 327 L468 327 L429 260 L468 192 L546 192 L585 260 M819 260 L780 327 L702 327 L663 260 L702 192 L780 192 L819 260 M1053 260 L1014 327 L936 327 L897 260 L936 192 L1014 192 L1053 260 M1287 260 L1248 327 L1170 327 L1131 260 L1170 192 L1248 192 L1287 260 M1521 260 L1482 327 L1404 327 L1365 260 L1404 192 L1482 192 L1521 260 M1755 260 L1716 327 L1638 327 L1599 260 L1638 192 L1716 192 L1755 260 M0 327 L-39 395 L-117 395 L-156 327 L-117 260 L-39 260 L0 327 M234 327 L195 395 L117 395 L78 327 L117 260 L195 260 L234 327 M468 327 L429 395 L351 395 L312 327 L351 260 L429 260 L468 327 M702 327 L663 395 L585 395 L546 327 L585 260 L663 260 L702 327 M936 327 L897 395 L819 395 L780 327 L819 260 L897 260 L936 327 M1170 327 L1131 395 L1053 395 L1014 327 L1053 260 L1131 260 L1170 327 M1404 327 L1365 395 L1287 395 L1248 327 L1287 260 L1365 260 L1404 327 M1638 327 L1599 395 L1521 395 L1482 327 L1521 260 L1599 260 L1638 327 M1872 327 L1833 395 L1755 395 L1716 327 L1755 260 L1833 260 L1872 327 M117 395 L78 462 L0 462 L-39 395 L-0 327 L78 327 L117 395 M351 395 L312 462 L234 462 L195 395 L234 327 L312 327 L351 395 M585 395 L546 462 L468 462 L429 395 L468 327 L546 327 L585 395 M819 395 L780 462 L702 462 L663 395 L702 327 L780 327 L819 395 M1053 395 L1014 462 L936 462 L897 395 L936 327 L1014 327 L1053 395 M1287 395 L1248 462 L1170 462 L1131 395 L1170 327 L1248 327 L1287 395 M1521 395 L1482 462 L1404 462 L1365 395 L1404 327 L1482 327 L1521 395 M1755 395 L1716 462 L1638 462 L1599 395 L1638 327 L1716 327 L1755 395 M0 462 L-39 530 L-117 530 L-156 462 L-117 395 L-39 395 L0 462 M234 462 L195 530 L117 530 L78 462 L117 395 L195 395 L234 462 M468 462 L429 530 L351 530 L312 462 L351 395 L429 395 L468 462 M702 462 L663 530 L585 530 L546 462 L585 395 L663 395 L702 462 M936 462 L897 530 L819 530 L780 462 L819 395 L897 395 L936 462 M1170 462 L1131 530 L1053 530 L1014 462 L1053 395 L1131 395 L1170 462 M1404 462 L1365 530 L1287 530 L1248 462 L1287 395 L1365 395 L1404 462 M1638 462 L1599 530 L1521 530 L1482 462 L1521 395 L1599 395 L1638 462 M1872 462 L1833 530 L1755 530 L1716 462 L1755 395 L1833 395 L1872 462 M117 530 L78 597 L0 597 L-39 530 L-0 462 L78 462 L117 530 M351 530 L312 597 L234 597 L195 530 L234 462 L312 462 L351 530 M585 530 L546 597 L468 597 L429 530 L468 462 L546 462 L585 530 M819 530 L780 597 L702 597 L663 530 L702 462 L780 462 L819 530 M1053 530 L1014 597 L936 597 L897 530 L936 462 L1014 462 L1053 530 M1287 530 L1248 597 L1170 597 L1131 530 L1170 462 L1248 462 L1287 530 M1521 530 L1482 597 L1404 597 L1365 530 L1404 462 L1482 462 L1521 530 M1755 530 L1716 597 L1638 597 L1599 530 L1638 462 L1716 462 L1755 530 M0 597 L-39 665 L-117 665 L-156 597 L-117 530 L-39 530 L0 597 M234 597 L195 665 L117 665 L78 597 L117 530 L195 530 L234 597 M468 597 L429 665 L351 665 L312 597 L351 530 L429 530 L468 597 M702 597 L663 665 L585 665 L546 597 L585 530 L663 530 L702 597 M936 597 L897 665 L819 665 L780 597 L819 530 L897 530 L936 597 M1170 597 L1131 665 L1053 665 L1014 597 L1053 530 L1131 530 L1170 597 M1404 597 L1365 665 L1287 665 L1248 597 L1287 530 L1365 530 L1404 597 M1638 597 L1599 665 L1521 665 L1482 597 L1521 530 L1599 530 L1638 597 M1872 597 L1833 665 L1755 665 L1716 597 L1755 530 L1833 530 L1872 597 M117 665 L78 733 L0 733 L-39 665 L-0 597 L78 597 L117 665 M351 665 L312 733 L234 733 L195 665 L234 597 L312 597 L351 665 M585 665 L546 733 L468 733 L429 665 L468 597 L546 597 L585 665 M819 665 L780 733 L702 733 L663 665 L702 597 L780 597 L819 665 M1053 665 L1014 733 L936 733 L897 665 L936 597 L1014 597 L1053 665 M1287 665 L1248 733 L1170 733 L1131 665 L1170 597 L1248 597 L1287 665 M1521 665 L1482 733 L1404 733 L1365 665 L1404 597 L1482 597 L1521 665 M1755 665 L1716 733 L1638 733 L1599 665 L1638 597 L1716 597 L1755 665 M0 733 L-39 800 L-117 800 L-156 733 L-117 665 L-39 665 L0 733 M234 733 L195 800 L117 800 L78 733 L117 665 L195 665 L234 733 M468 733 L429 800 L351 800 L312 733 L351 665 L429 665 L468 733 M702 733 L663 800 L585 800 L546 733 L585 665 L663 665 L702 733 M936 733 L897 800 L819 800 L780 733 L819 665 L897 665 L936 733 M1170 733 L1131 800 L1053 800 L1014 733 L1053 665 L1131 665 L1170 733 M1404 733 L1365 800 L1287 800 L1248 733 L1287 665 L1365 665 L1404 733 M1638 733 L1599 800 L1521 800 L1482 733 L1521 665 L1599 665 L1638 733 M1872 733 L1833 800 L1755 800 L1716 733 L1755 665 L1833 665 L1872 733 M117 800 L78 868 L0 868 L-39 800 L-0 733 L78 733 L117 800 M351 800 L312 868 L234 868 L195 800 L234 733 L312 733 L351 800 M585 800 L546 868 L468 868 L429 800 L468 733 L546 733 L585 800 M819 800 L780 868 L702 868 L663 800 L702 733 L780 733 L819 800 M1053 800 L1014 868 L936 868 L897 800 L936 733 L1014 733 L1053 800 M1287 800 L1248 868 L1170 868 L1131 800 L1170 733 L1248 733 L1287 800 M1521 800 L1482 868 L1404 868 L1365 800 L1404 733 L1482 733 L1521 800 M1755 800 L1716 868 L1638 868 L1599 800 L1638 733 L1716 733 L1755 800 M0 868 L-39 935 L-117 935 L-156 868 L-117 800 L-39 800 L0 868 M234 868 L195 935 L117 935 L78 868 L117 800 L195 800 L234 868 M468 868 L429 935 L351 935 L312 868 L351 800 L429 800 L468 868 M702 868 L663 935 L585 935 L546 868 L585 800 L663 800 L702 868 M936 868 L897 935 L819 935 L780 868 L819 800 L897 800 L936 868 M1170 868 L1131 935 L1053 935 L1014 868 L1053 800 L1131 800 L1170 868 M1404 868 L1365 935 L1287 935 L1248 868 L1287 800 L1365 800 L1404 868 M1638 868 L1599 935 L1521 935 L1482 868 L1521 800 L1599 800 L1638 868 M1872 868 L1833 935 L1755 935 L1716 868 L1755 800 L1833 800 L1872 868 M117 935 L78 1003 L0 1003 L-39 935 L-0 868 L78 868 L117 935 M351 935 L312 1003 L234 1003 L195 935 L234 868 L312 868 L351 935 M585 935 L546 1003 L468 1003 L429 935 L468 868 L546 868 L585 935 M819 935 L780 1003 L702 1003 L663 935 L702 868 L780 868 L819 935 M1053 935 L1014 1003 L936 1003 L897 935 L936 868 L1014 868 L1053 935 M1287 935 L1248 1003 L1170 1003 L1131 935 L1170 868 L1248 868 L1287 935 M1521 935 L1482 1003 L1404 1003 L1365 935 L1404 868 L1482 868 L1521 935 M1755 935 L1716 1003 L1638 1003 L1599 935 L1638 868 L1716 868 L1755 935 M0 1003 L-39 1070 L-117 1070 L-156 1003 L-117 935 L-39 935 L0 1003 M234 1003 L195 1070 L117 1070 L78 1003 L117 935 L195 935 L234 1003 M468 1003 L429 1070 L351 1070 L312 1003 L351 935 L429 935 L468 1003 M702 1003 L663 1070 L585 1070 L546 1003 L585 935 L663 935 L702 1003 M936 1003 L897 1070 L819 1070 L780 1003 L819 935 L897 935 L936 1003 M1170 1003 L1131 1070 L1053 1070 L1014 1003 L1053 935 L1131 935 L1170 1003 M1404 1003 L1365 1070 L1287 1070 L1248 1003 L1287 935 L1365 935 L1404 1003 M1638 1003 L1599 1070 L1521 1070 L1482 1003 L1521 935 L1599 935 L1638 1003 M1872 1003 L1833 1070 L1755 1070 L1716 1003 L1755 935 L1833 935 L1872 1003 M117 1070 L78 1138 L0 1138 L-39 1070 L-0 1003 L78 1003 L117 1070 M351 1070 L312 1138 L234 1138 L195 1070 L234 1003 L312 1003 L351 1070 M585 1070 L546 1138 L468 1138 L429 1070 L468 1003 L546 1003 L585 1070 M819 1070 L780 1138 L702 1138 L663 1070 L702 1003 L780 1003 L819 1070 M1053 1070 L1014 1138 L936 1138 L897 1070 L936 1003 L1014 1003 L1053 1070 M1287 1070 L1248 1138 L1170 1138 L1131 1070 L1170 1003 L1248 1003 L1287 1070 M1521 1070 L1482 1138 L1404 1138 L1365 1070 L1404 1003 L1482 1003 L1521 1070 M1755 1070 L1716 1138 L1638 1138 L1599 1070 L1638 1003 L1716 1003 L1755 1070 M0 1138 L-39 1205 L-117 1205 L-156 1138 L-117 1070 L-39 1070 L0 1138 M234 1138 L195 1205 L117 1205 L78 1138 L117 1070 L195 1070 L234 1138 M468 1138 L429 1205 L351 1205 L312 1138 L351 1070 L429 1070 L468 1138 M702 1138 L663 1205 L585 1205 L546 1138 L585 1070 L663 1070 L702 1138 M936 1138 L897 1205 L819 1205 L780 1138 L819 1070 L897 1070 L936 1138 M1170 1138 L1131 1205 L1053 1205 L1014 1138 L1053 1070 L1131 1070 L1170 1138 M1404 1138 L1365 1205 L1287 1205 L1248 1138 L1287 1070 L1365 1070 L1404 1138 M1638 1138 L1599 1205 L1521 1205 L1482 1138 L1521 1070 L1599 1070 L1638 1138 M1872 1138 L1833 1205 L1755 1205 L1716 1138 L1755 1070 L1833 1070 L1872 1138" fill="none" stroke="#6E879329" stroke-width="0.8"/><line x1="1247" y1="687" x2="1320" y2="561" stroke="#26221A99" stroke-width="3.3" stroke-linecap="round"/><a href="/Project/openarms/core/board/"><g class="tile"><polygon points="956.1,390.0 917.1,457.5 839.1,457.5 800.1,390.0 839.1,322.5 917.1,322.5" fill="#D9C87E" stroke="#26221A33" stroke-width="1.1"/><circle cx="878.1" cy="374.0" r="4.55" fill="#26221A99"/><text x="878.1" y="410.0" text-anchor="middle" fill="#26221A" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">board</text></g></a><a href="/Project/openarms/core/cli/"><g class="tile"><polygon points="1091.2,624.0 1052.2,691.5 974.2,691.5 935.2,624.0 974.2,556.5 1052.2,556.5" fill="#655E54" stroke="#26221A33" stroke-width="1.1"/><circle cx="1013.2" cy="608.0" r="4.55" fill="#FBFAF7DD"/><text x="1013.2" y="644.0" text-anchor="middle" fill="#FBFAF7" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">cli</text></g></a><a href="/Project/openarms/core/condense/"><g class="tile"><polygon points="1091.2,390.0 1052.2,457.5 974.2,457.5 935.2,390.0 974.2,322.5 1052.2,322.5" fill="#A5764F" stroke="#26221A33" stroke-width="1.1"/><circle cx="1013.2" cy="374.0" r="4.55" fill="#FBFAF7DD"/><text x="1013.2" y="410.0" text-anchor="middle" fill="#FBFAF7" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">condense</text></g></a><a href="/Project/openarms/core/decision/"><g class="tile"><polygon points="1023.7,507.0 984.7,574.5 906.7,574.5 867.7,507.0 906.7,439.5 984.7,439.5" fill="#C6B39A" stroke="#26221A33" stroke-width="1.1"/><circle cx="945.7" cy="491.0" r="4.55" fill="#26221A99"/><text x="945.7" y="527.0" text-anchor="middle" fill="#26221A" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">decision</text></g></a><a href="/Project/openarms/core/gates/"><g class="tile"><polygon points="1226.3,390.0 1187.3,457.5 1109.3,457.5 1070.3,390.0 1109.3,322.5 1187.3,322.5" fill="#8E86AB" stroke="#26221A33" stroke-width="1.1"/><circle cx="1148.3" cy="374.0" r="4.55" fill="#26221A99"/><text x="1148.3" y="410.0" text-anchor="middle" fill="#26221A" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">gates</text></g></a><a href="/Project/openarms/core/memory/"><g class="tile"><polygon points="888.6,507.0 849.6,574.5 771.6,574.5 732.6,507.0 771.6,439.5 849.6,439.5" fill="#AFC29B" stroke="#26221A33" stroke-width="1.1"/><circle cx="810.6" cy="491.0" r="4.55" fill="#26221A99"/><text x="810.6" y="527.0" text-anchor="middle" fill="#26221A" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">memory</text></g></a><a href="/Project/openarms/core/publish/"><g class="tile"><polygon points="1158.8,507.0 1119.8,574.5 1041.8,574.5 1002.8,507.0 1041.8,439.5 1119.8,439.5" fill="#EAD9DB" stroke="#26221A33" stroke-width="1.1"/><circle cx="1080.8" cy="491.0" r="4.55" fill="#26221A99"/><text x="1080.8" y="527.0" text-anchor="middle" fill="#26221A" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">publish</text></g></a><a href="/Project/openarms/core/runtime/"><g class="tile"><polygon points="1361.5,390.0 1322.5,457.5 1244.5,457.5 1205.5,390.0 1244.5,322.5 1322.5,322.5" fill="#8A5F55" stroke="#26221A33" stroke-width="1.1"/><circle cx="1283.5" cy="374.0" r="4.55" fill="#FBFAF7DD"/><text x="1283.5" y="410.0" text-anchor="middle" fill="#FBFAF7" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">runtime</text></g></a><a href="/Project/openarms/core/seat/"><g class="tile"><polygon points="1429.0,507.0 1390.0,574.5 1312.0,574.5 1273.0,507.0 1312.0,439.5 1390.0,439.5" fill="#B98AA3" stroke="#26221A33" stroke-width="1.1"/><circle cx="1351.0" cy="491.0" r="4.55" fill="#26221A99"/><text x="1351.0" y="527.0" text-anchor="middle" fill="#26221A" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">seat</text></g></a><a href="/Project/openarms/core/transport/"><g class="tile"><polygon points="1293.9,507.0 1254.9,574.5 1176.9,574.5 1137.9,507.0 1176.9,439.5 1254.9,439.5" fill="#5F8D7E" stroke="#26221A33" stroke-width="1.1"/><circle cx="1215.9" cy="491.0" r="4.55" fill="#FBFAF7DD"/><text x="1215.9" y="527.0" text-anchor="middle" fill="#FBFAF7" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">transport</text></g></a><a href="/Project/openarms/adapters/seats/"><g class="tile"><polygon points="1293.9,741.0 1254.9,808.5 1176.9,808.5 1137.9,741.0 1176.9,673.5 1254.9,673.5" fill="#8B6F76" stroke="#26221A33" stroke-width="1.1"/><circle cx="1215.9" cy="725.0" r="4.55" fill="#FBFAF7DD"/><text x="1215.9" y="761.0" text-anchor="middle" fill="#FBFAF7" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">seats</text></g></a><a href="/Project/openarms/adapters/telegram/"><g class="tile"><polygon points="1429.0,741.0 1390.0,808.5 1312.0,808.5 1273.0,741.0 1312.0,673.5 1390.0,673.5" fill="#9A6B52" stroke="#26221A33" stroke-width="1.1"/><circle cx="1351.0" cy="725.0" r="4.55" fill="#FBFAF7DD"/><text x="1351.0" y="761.0" text-anchor="middle" fill="#FBFAF7" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">telegram</text></g></a><g><rect x="1243" y="613" rx="10" width="80" height="21" fill="#FFFFFF" stroke="#26221A33"/><text x="1283" y="628" text-anchor="middle" fill="#26221A" font-size="10" font-family="Roboto Mono,monospace">links · 1</text></g><g><rect x="1047.5" y="275.2" rx="19.76" width="66.56" height="39.52" fill="#FFFFFF80" stroke="#26221A" stroke-width="3"/><text x="1080.8" y="301.2" text-anchor="middle" fill="#26221A" font-size="15" font-weight="700" font-family="JetBrains Mono,monospace">core</text></g><g><rect x="1231.5" y="626.2" rx="19.76" width="104" height="39.52" fill="#FFFFFF80" stroke="#26221A" stroke-width="3"/><text x="1283.5" y="652.2" text-anchor="middle" fill="#26221A" font-size="15" font-weight="700" font-family="JetBrains Mono,monospace">adapters</text></g></svg>
-  <div id="rail">
-    <div><div class="rh">tree</div><div class="tr b">▾ Project</div><div class="tr b" style="padding-left:10px">▾ openarms</div><div class="tr accent" style="padding-left:20px">▾ core</div><a class="tr leaf" style="padding-left:34px" href="/Project/openarms/core/board/">▪ board</a><a class="tr leaf" style="padding-left:34px" href="/Project/openarms/core/cli/">▪ cli</a><a class="tr leaf" style="padding-left:34px" href="/Project/openarms/core/condense/">▪ condense</a><a class="tr leaf" style="padding-left:34px" href="/Project/openarms/core/decision/">▪ decision</a><a class="tr leaf" style="padding-left:34px" href="/Project/openarms/core/gates/">▪ gates</a><a class="tr leaf" style="padding-left:34px" href="/Project/openarms/core/memory/">▪ memory</a><a class="tr leaf" style="padding-left:34px" href="/Project/openarms/core/publish/">▪ publish</a><a class="tr leaf" style="padding-left:34px" href="/Project/openarms/core/runtime/">▪ runtime</a><a class="tr leaf" style="padding-left:34px" href="/Project/openarms/core/seat/">▪ seat</a><a class="tr leaf" style="padding-left:34px" href="/Project/openarms/core/transport/">▪ transport</a><div class="tr" style="padding-left:20px">▸ adapters</div><a class="tr b" href="/Vocabulary/">▸ Vocabulary</a></div>
-    <div><div class="rh">wiki search</div>
-      <div class="box ph">search: module / doc…</div>
-      <a class="btn" href="/" style="margin-top:8px">search</a></div>
-    <div><div class="rh">dataset</div><div class="box"><span>openarms</span><span>▾</span></div></div>
-    <div><div class="rh">stats</div><div class="st"><span>notes</span><span>89</span></div><div class="st"><span>modules</span><span>12</span></div><div class="st"><span>cross links</span><span>4</span></div></div>
-  </div>
+  <svg id="map" viewBox="0 0 1820 1105" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="rail"></div>
   <div id="zoomers"><button id="zin">+</button><button id="zout">−</button><button id="zfit" title="fit">⛶</button></div>
   <div id="zbadge">1.0x</div>
-  <div id="legend">
-    <h2>TYPED EDGES · VOCABULARY</h2>
-    <div><a class="chip" href="/Vocabulary/graph/supersede">supersede</a><a class="chip" href="/Vocabulary/graph/supports">supports</a><a class="chip" href="/Vocabulary/graph/refutes">refutes</a><a class="chip" href="/Vocabulary/graph/contains">contains</a><a class="chip" href="/Vocabulary/graph/observed">observed</a><a class="chip" href="/Vocabulary/graph/inferred">inferred</a><a class="chip" href="/Vocabulary/graph/ambiguous">ambiguous</a><a class="chip" href="/Vocabulary/graph/edge-weight">edge-weight</a><a class="chip" href="/Vocabulary/graph/pending">pending</a><a class="chip" href="/Vocabulary/graph/current">current</a></div>
-    <p>edge_status · edge_weight 미연결 — published snapshot 계약 착지 전.<br>현재 선은 노트 링크 집계의 투영이다.</p>
-  </div>
-  <svg id="minimap" viewBox="0 0 1820 1105" preserveAspectRatio="xMidYMid meet"><rect width="1820" height="1105" fill="#C7D7E3"/><a href="/Project/openarms/core/board/"><g class="tile"><polygon points="956.1,390.0 917.1,457.5 839.1,457.5 800.1,390.0 839.1,322.5 917.1,322.5" fill="#D9C87E" stroke="#26221A33" stroke-width="1.1"/><circle cx="878.1" cy="374.0" r="4.55" fill="#26221A99"/><text x="878.1" y="410.0" text-anchor="middle" fill="#26221A" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">board</text></g></a><a href="/Project/openarms/core/cli/"><g class="tile"><polygon points="1091.2,624.0 1052.2,691.5 974.2,691.5 935.2,624.0 974.2,556.5 1052.2,556.5" fill="#655E54" stroke="#26221A33" stroke-width="1.1"/><circle cx="1013.2" cy="608.0" r="4.55" fill="#FBFAF7DD"/><text x="1013.2" y="644.0" text-anchor="middle" fill="#FBFAF7" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">cli</text></g></a><a href="/Project/openarms/core/condense/"><g class="tile"><polygon points="1091.2,390.0 1052.2,457.5 974.2,457.5 935.2,390.0 974.2,322.5 1052.2,322.5" fill="#A5764F" stroke="#26221A33" stroke-width="1.1"/><circle cx="1013.2" cy="374.0" r="4.55" fill="#FBFAF7DD"/><text x="1013.2" y="410.0" text-anchor="middle" fill="#FBFAF7" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">condense</text></g></a><a href="/Project/openarms/core/decision/"><g class="tile"><polygon points="1023.7,507.0 984.7,574.5 906.7,574.5 867.7,507.0 906.7,439.5 984.7,439.5" fill="#C6B39A" stroke="#26221A33" stroke-width="1.1"/><circle cx="945.7" cy="491.0" r="4.55" fill="#26221A99"/><text x="945.7" y="527.0" text-anchor="middle" fill="#26221A" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">decision</text></g></a><a href="/Project/openarms/core/gates/"><g class="tile"><polygon points="1226.3,390.0 1187.3,457.5 1109.3,457.5 1070.3,390.0 1109.3,322.5 1187.3,322.5" fill="#8E86AB" stroke="#26221A33" stroke-width="1.1"/><circle cx="1148.3" cy="374.0" r="4.55" fill="#26221A99"/><text x="1148.3" y="410.0" text-anchor="middle" fill="#26221A" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">gates</text></g></a><a href="/Project/openarms/core/memory/"><g class="tile"><polygon points="888.6,507.0 849.6,574.5 771.6,574.5 732.6,507.0 771.6,439.5 849.6,439.5" fill="#AFC29B" stroke="#26221A33" stroke-width="1.1"/><circle cx="810.6" cy="491.0" r="4.55" fill="#26221A99"/><text x="810.6" y="527.0" text-anchor="middle" fill="#26221A" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">memory</text></g></a><a href="/Project/openarms/core/publish/"><g class="tile"><polygon points="1158.8,507.0 1119.8,574.5 1041.8,574.5 1002.8,507.0 1041.8,439.5 1119.8,439.5" fill="#EAD9DB" stroke="#26221A33" stroke-width="1.1"/><circle cx="1080.8" cy="491.0" r="4.55" fill="#26221A99"/><text x="1080.8" y="527.0" text-anchor="middle" fill="#26221A" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">publish</text></g></a><a href="/Project/openarms/core/runtime/"><g class="tile"><polygon points="1361.5,390.0 1322.5,457.5 1244.5,457.5 1205.5,390.0 1244.5,322.5 1322.5,322.5" fill="#8A5F55" stroke="#26221A33" stroke-width="1.1"/><circle cx="1283.5" cy="374.0" r="4.55" fill="#FBFAF7DD"/><text x="1283.5" y="410.0" text-anchor="middle" fill="#FBFAF7" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">runtime</text></g></a><a href="/Project/openarms/core/seat/"><g class="tile"><polygon points="1429.0,507.0 1390.0,574.5 1312.0,574.5 1273.0,507.0 1312.0,439.5 1390.0,439.5" fill="#B98AA3" stroke="#26221A33" stroke-width="1.1"/><circle cx="1351.0" cy="491.0" r="4.55" fill="#26221A99"/><text x="1351.0" y="527.0" text-anchor="middle" fill="#26221A" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">seat</text></g></a><a href="/Project/openarms/core/transport/"><g class="tile"><polygon points="1293.9,507.0 1254.9,574.5 1176.9,574.5 1137.9,507.0 1176.9,439.5 1254.9,439.5" fill="#5F8D7E" stroke="#26221A33" stroke-width="1.1"/><circle cx="1215.9" cy="491.0" r="4.55" fill="#FBFAF7DD"/><text x="1215.9" y="527.0" text-anchor="middle" fill="#FBFAF7" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">transport</text></g></a><a href="/Project/openarms/adapters/seats/"><g class="tile"><polygon points="1293.9,741.0 1254.9,808.5 1176.9,808.5 1137.9,741.0 1176.9,673.5 1254.9,673.5" fill="#8B6F76" stroke="#26221A33" stroke-width="1.1"/><circle cx="1215.9" cy="725.0" r="4.55" fill="#FBFAF7DD"/><text x="1215.9" y="761.0" text-anchor="middle" fill="#FBFAF7" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">seats</text></g></a><a href="/Project/openarms/adapters/telegram/"><g class="tile"><polygon points="1429.0,741.0 1390.0,808.5 1312.0,808.5 1273.0,741.0 1312.0,673.5 1390.0,673.5" fill="#9A6B52" stroke="#26221A33" stroke-width="1.1"/><circle cx="1351.0" cy="725.0" r="4.55" fill="#FBFAF7DD"/><text x="1351.0" y="761.0" text-anchor="middle" fill="#FBFAF7" font-size="18.5" font-weight="700" font-family="JetBrains Mono,monospace">telegram</text></g></a><rect id="mmview" x="0" y="0" width="1820" height="1105" fill="none" stroke="#26221A" stroke-width="14"/></svg>
+  <div id="legend"></div>
+  <div id="ledger"></div>
+  <svg id="minimap" viewBox="0 0 1820 1105" preserveAspectRatio="xMidYMid meet"></svg>
 </div>
-<footer><span>HexMap 0.1.6 문법 · 소비 표면 — 정본은 위키노트에 있다</span><span>content sync 2026-07-16 00:56</span></footer>
+<footer><span>HexMap 0.1.6 문법 · 소비 표면 — 정본은 위키노트에 있다</span><span id="gen"></span></footer>
 <script>
-  const svgEl = document.getElementById('map'), badge = document.getElementById('zbadge'), mmv = document.getElementById('mmview');
-  let vb = [0, 0, 1820, 1105], drag = null;
-  const apply = () => {
-    svgEl.setAttribute('viewBox', vb.join(' '));
-    badge.textContent = (1820 / vb[2]).toFixed(1) + 'x';
-    mmv.setAttribute('x', vb[0]); mmv.setAttribute('y', vb[1]);
-    mmv.setAttribute('width', vb[2]); mmv.setAttribute('height', vb[3]);
-  };
-  const zoom = (k, ox, oy) => {
-    const nw = Math.min(3600, Math.max(450, vb[2] * k));
-    const mx = vb[0] + ox * vb[2], my = vb[1] + oy * vb[3];
-    vb = [mx - ox * nw, my - oy * nw * 1105 / 1820, nw, nw * 1105 / 1820];
-    apply();
-  };
-  svgEl.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.12 : 1 / 1.12, e.offsetX / svgEl.clientWidth, e.offsetY / svgEl.clientHeight); }, { passive: false });
-  document.getElementById('zin').onclick = () => zoom(1 / 1.25, 0.5, 0.5);
-  document.getElementById('zout').onclick = () => zoom(1.25, 0.5, 0.5);
-  document.getElementById('zfit').onclick = () => { vb = [0, 0, 1820, 1105]; apply(); };
-  svgEl.addEventListener('mousedown', e => drag = [e.clientX, e.clientY]);
-  window.addEventListener('mouseup', () => drag = null);
-  window.addEventListener('mousemove', e => {
-    if (!drag) return;
-    vb[0] -= (e.clientX - drag[0]) * vb[2] / svgEl.clientWidth;
-    vb[1] -= (e.clientY - drag[1]) * vb[3] / svgEl.clientHeight;
-    drag = [e.clientX, e.clientY]; apply();
+const D = {"communities": {"core": [{"name": "board", "count": 9, "url": "/Project/openarms/core/board/"}, {"name": "cli", "count": 2, "url": "/Project/openarms/core/cli/"}, {"name": "condense", "count": 0, "url": "/Project/openarms/core/condense/"}, {"name": "decision", "count": 5, "url": "/Project/openarms/core/decision/"}, {"name": "gates", "count": 0, "url": "/Project/openarms/core/gates/"}, {"name": "memory", "count": 0, "url": "/Project/openarms/core/memory/"}, {"name": "publish", "count": 5, "url": "/Project/openarms/core/publish/"}, {"name": "runtime", "count": 0, "url": "/Project/openarms/core/runtime/"}, {"name": "seat", "count": 0, "url": "/Project/openarms/core/seat/"}, {"name": "transport", "count": 1, "url": "/Project/openarms/core/transport/"}], "adapters": [{"name": "seats", "count": 0, "url": "/Project/openarms/adapters/seats/"}, {"name": "telegram", "count": 0, "url": "/Project/openarms/adapters/telegram/"}]}, "notes": [{"comm": "core", "mod": "board", "slug": "active-observer", "title": "능동 관찰", "type": "summary", "status": "current", "created": "2026-07-11", "updated": "2026-07-11", "supersedes": [], "sources": ["[[Project/openarms/core/board/능동-관찰-전환]]"], "tags": ["wiki-hygiene", "core/board"], "summary": "기록 담당은 신호만 기다리지 않고 대화 흔적을 읽어 후보를 만든다.", "path": "Project/openarms/core/board/active-observer.md", "url": "/Project/openarms/core/board/active-observer", "links": ["Project/openarms/core/board", "Project/openarms/core/board/능동-관찰-전환", "Vocabulary/publish/taxonomy"]}, {"comm": "core", "mod": "board", "slug": "board-ack-filter", "title": "보드 확인문 분리", "type": "summary", "status": "current", "created": "2026-07-11", "updated": "2026-07-11", "supersedes": [], "sources": ["[[Project/openarms/core/board/보드-비카드-확인문-정리]]"], "tags": ["wiki-hygiene", "core/board"], "summary": "단순 확인 응답은 작업 카드와 분리한다.", "path": "Project/openarms/core/board/board-ack-filter.md", "url": "/Project/openarms/core/board/board-ack-filter", "links": ["Project/openarms/core/board", "Project/openarms/core/board/보드-비카드-확인문-정리", "Vocabulary/publish/taxonomy"]}, {"comm": "core", "mod": "board", "slug": "board-ops-승격", "title": "보드 운영 기본 원칙", "type": "summary", "status": "current", "created": "2026-07-12", "updated": "2026-07-12", "supersedes": [], "sources": ["openarms/decision: board-ops"], "tags": ["core/board"], "summary": "보드 운영에서 레인 이동과 기록 규칙을 수렴한다.", "path": "Project/openarms/core/board/board-ops-승격.md", "url": "/Project/openarms/core/board/board-ops-승격", "links": ["Project/openarms/core/board/레인-소유권", "Vocabulary/board/lane"]}, {"comm": "core", "mod": "board", "slug": "card-format-defects", "title": "카드 형식 문제", "type": "summary", "status": "current", "created": "2026-07-11", "updated": "2026-07-11", "supersedes": [], "sources": ["[[Project/openarms/core/board/카드-형식-결함-묶음]]"], "tags": ["wiki-hygiene", "core/board"], "summary": "카드 주소와 관계 표시는 안정된 식별자와 허용된 필드만 사용한다.", "path": "Project/openarms/core/board/card-format-defects.md", "url": "/Project/openarms/core/board/card-format-defects", "links": ["Project/openarms/core/board", "Project/openarms/core/board/카드-형식-결함-묶음", "Vocabulary/publish/taxonomy"]}, {"comm": "core", "mod": "board", "slug": "card-lane-evidence", "title": "카드 레인 판정", "type": "summary", "status": "current", "created": "2026-07-11", "updated": "2026-07-11", "supersedes": [], "sources": ["[[Project/openarms/core/board/c3-a4-2]]"], "tags": ["wiki-hygiene", "core/board"], "summary": "카드 단계는 관계 종류가 검증 근거일 때만 검증으로 판정한다.", "path": "Project/openarms/core/board/card-lane-evidence.md", "url": "/Project/openarms/core/board/card-lane-evidence", "links": ["Project/openarms/core/board", "Project/openarms/core/board/c3-a4-2", "Vocabulary/publish/taxonomy"]}, {"comm": "core", "mod": "board", "slug": "lane-ownership", "title": "레인 소유권", "type": "summary", "status": "current", "created": "2026-07-11", "updated": "2026-07-11", "supersedes": [], "sources": ["[[Project/openarms/core/board/레인-소유권]]"], "tags": ["wiki-hygiene", "core/board"], "summary": "접수와 결정 제안은 대화 담당이, 이후 기록은 기록 담당이 맡는다.", "path": "Project/openarms/core/board/lane-ownership.md", "url": "/Project/openarms/core/board/lane-ownership", "links": ["Project/openarms/core/board", "Project/openarms/core/board/레인-소유권", "Vocabulary/publish/taxonomy"]}, {"comm": "core", "mod": "board", "slug": "observer-tick", "title": "관찰 틱 검증", "type": "summary", "status": "current", "created": "2026-07-11", "updated": "2026-07-11", "supersedes": [], "sources": ["[[Project/openarms/core/board/p6-관찰-틱-검증]]"], "tags": ["wiki-hygiene", "core/board"], "summary": "관찰 틱은 후보 생성과 저장 전이와 표시 결과를 따로 검증한다.", "path": "Project/openarms/core/board/observer-tick.md", "url": "/Project/openarms/core/board/observer-tick", "links": ["Project/openarms/core/board", "Project/openarms/core/board/p6-관찰-틱-검증", "Vocabulary/publish/taxonomy"]}, {"comm": "core", "mod": "board", "slug": "결정-순찰-소스-확장-병합-승격", "title": "순찰 source 확장", "type": "summary", "status": "current", "created": "2026-07-11", "updated": "2026-07-13", "supersedes": [], "sources": ["decisions/condensed-065e6f3f482a.md", "decisions/decision-card-065e6f3f482a.md", "src/core/manager/patrol_sources.py", "src/adapters/telegram/listener.py", "tests/test_patrol_sources.py"], "tags": ["core/board", "manager", "patrol"], "summary": "manager의 순찰 입력을 함대 교신 파일과 리드 대화 기록까지 넓히되, 본문 내용은 가져오지 않고 구조 신호와 원문 좌표만 증분 수집한다.", "path": "Project/openarms/core/board/결정-순찰-소스-확장-병합-승격.md", "url": "/Project/openarms/core/board/결정-순찰-소스-확장-병합-승격", "links": ["Project/openarms/core/board", "Project/openarms/core/board/능동-관찰-전환", "Project/openarms/core/board/레인-소유권", "Vocabulary/publish/taxonomy"]}, {"comm": "core", "mod": "board", "slug": "결정-좌석-표면-위생-도구-병합-승격", "title": "좌석 표면 위생 도구 병합", "type": "summary", "status": "current", "created": "2026-07-11", "updated": "2026-07-11", "supersedes": [], "sources": ["decision:decision-card-9e10b25940b9", "code:src/adapters/telegram/mtproto.py"], "tags": ["promoted-decision", "board"], "summary": "카드 대체 경로가 원장 기준으로 정합되어 기존 노드 파일 부재 거절이 사라짐으로, 완료 판정이 유지된다.", "path": "Project/openarms/core/board/결정-좌석-표면-위생-도구-병합-승격.md", "url": "/Project/openarms/core/board/결정-좌석-표면-위생-도구-병합-승격", "links": []}, {"comm": "core", "mod": "cli", "slug": "dedup-recording", "title": "dedup 기록 시점", "type": "summary", "status": "current", "created": "2026-07-11", "updated": "2026-07-11", "supersedes": [], "sources": ["[[Project/openarms/core/cli/send/dedup-기록-시점]]"], "tags": ["wiki-hygiene", "core/cli/send"], "summary": "[[Vocabulary/transport/dedup|dedup]] 기록은 실제 송신 성공 뒤에만 남긴다.", "path": "Project/openarms/core/cli/send/dedup-recording.md", "url": "/Project/openarms/core/cli/send/dedup-recording", "links": ["Project/openarms/core/cli/send", "Project/openarms/core/cli/send/dedup-기록-시점", "Vocabulary/publish/taxonomy", "Vocabulary/transport/dedup"]}, {"comm": "core", "mod": "cli", "slug": "guarded-send-path", "title": "송신 단일 경로", "type": "summary", "status": "current", "created": "2026-07-11", "updated": "2026-07-11", "supersedes": [], "sources": ["[[Project/openarms/core/cli/send/송신-단일-경로]]"], "tags": ["wiki-hygiene", "core/cli/send"], "summary": "외부 송신은 가림과 표면 검사를 거치는 한 경로로 모은다.", "path": "Project/openarms/core/cli/send/guarded-send-path.md", "url": "/Project/openarms/core/cli/send/guarded-send-path", "links": ["Project/openarms/core/cli/send", "Project/openarms/core/cli/send/송신-단일-경로", "Vocabulary/publish/taxonomy"]}, {"comm": "core", "mod": "decision", "slug": "decision-review-risks", "title": "결정 경로 위험", "type": "summary", "status": "current", "created": "2026-07-11", "updated": "2026-07-11", "supersedes": [], "sources": ["[[Project/openarms/core/decision/2026-06-25-코드리뷰-버그와-냄새]]"], "tags": ["wiki-hygiene", "core/decision"], "summary": "결정 저장과 검색은 관계 손실과 직렬화 오류와 대체 상태 누락을 막아야 한다.", "path": "Project/openarms/core/decision/decision-review-risks.md", "url": "/Project/openarms/core/decision/decision-review-risks", "links": ["Project/openarms/core/decision", "Project/openarms/core/decision/2026-06-25-코드리뷰-버그와-냄새", "Vocabulary/publish/taxonomy"]}, {"comm": "core", "mod": "decision", "slug": "send-retry-safety", "title": "송신 재시도 안전", "type": "summary", "status": "current", "created": "2026-07-11", "updated": "2026-07-11", "supersedes": [], "sources": ["[[Project/openarms/core/decision/p10-p11-5]]"], "tags": ["wiki-hygiene", "core/decision"], "summary": "송신 실패는 [[Vocabulary/transport/dedup|dedup]] 기록을 남기지 않는다.", "path": "Project/openarms/core/decision/send-retry-safety.md", "url": "/Project/openarms/core/decision/send-retry-safety", "links": ["Project/openarms/core/decision", "Project/openarms/core/decision/p10-p11-5", "Vocabulary/publish/taxonomy", "Vocabulary/transport/dedup"]}, {"comm": "core", "mod": "decision", "slug": "stable-card-update", "title": "카드 갱신 식별", "type": "summary", "status": "current", "created": "2026-07-11", "updated": "2026-07-11", "supersedes": [], "sources": ["[[Project/openarms/core/decision/advance-card-id-결정성]]"], "tags": ["wiki-hygiene", "core/decision"], "summary": "같은 카드를 갱신할 때 최초 생성 시각을 재사용해 식별자를 유지한다.", "path": "Project/openarms/core/decision/stable-card-update.md", "url": "/Project/openarms/core/decision/stable-card-update", "links": ["Project/openarms/core/decision", "Project/openarms/core/decision/advance-card-id-결정성", "Vocabulary/publish/taxonomy"]}, {"comm": "core", "mod": "decision", "slug": "stable-node-id", "title": "불변 node_id", "type": "summary", "status": "current", "created": "2026-07-11", "updated": "2026-07-11", "supersedes": [], "sources": ["[[Project/openarms/core/decision/node-id-2]]"], "tags": ["wiki-hygiene", "core/decision"], "summary": "결정에는 단계가 바뀌어도 유지되는 불변 node_id를 한 번만 발급한다.", "path": "Project/openarms/core/decision/stable-node-id.md", "url": "/Project/openarms/core/decision/stable-node-id", "links": ["Project/openarms/core/decision", "Project/openarms/core/decision/node-id-2", "Vocabulary/publish/taxonomy"]}, {"comm": "core", "mod": "decision", "slug": "supersede-history", "title": "대체 이력 보존", "type": "summary", "status": "current", "created": "2026-07-11", "updated": "2026-07-11", "supersedes": [], "sources": ["[[Project/openarms/core/decision/supersede-not-delete-2]]"], "tags": ["wiki-hygiene", "core/decision"], "summary": "낡은 판단은 삭제하지 않고 새 판단이 대체했음을 연결로 남긴다.", "path": "Project/openarms/core/decision/supersede-history.md", "url": "/Project/openarms/core/decision/supersede-history", "links": ["Project/openarms/core/decision", "Project/openarms/core/decision/supersede-not-delete-2", "Vocabulary/publish/taxonomy"]}, {"comm": "core", "mod": "publish", "slug": "decision-link-lens", "title": "결정 링크 관점", "type": "summary", "status": "current", "created": "2026-07-11", "updated": "2026-07-11", "supersedes": [], "sources": ["[[Project/openarms/core/publish/wiki-link-lens]]"], "tags": ["wiki-hygiene", "core/publish"], "summary": "[[Vocabulary/publish/wiki-note|wiki note]]에는 결정 사이 의미 관계만 보이고 자기 이력은 출처 계보로 분리한다.", "path": "Project/openarms/core/publish/decision-link-lens.md", "url": "/Project/openarms/core/publish/decision-link-lens", "links": ["Project/openarms/core/publish", "Project/openarms/core/publish/wiki-link-lens", "Vocabulary/publish/taxonomy", "Vocabulary/publish/wiki-note"]}, {"comm": "core", "mod": "publish", "slug": "hexomap-cluster-by-code-mold", "title": "그래프 클러스터링 기준 = 코드 몰드(권역)", "type": "summary", "status": "current", "created": "2026-07-08", "updated": "2026-07-11", "supersedes": [], "sources": ["core/enrichment.py:168-180", "core/wiki.py:440-455", "core/publish/hexolens.py:116-180"], "tags": ["promoted-decision", "권역/enrichment"], "summary": "권역 태그는 enrichment가 [[Vocabulary/publish/wiki-note|wiki note]] frontmatter에 붙이는 코드 책임 표식이며, 현재 publish 경로는 노트를 복사하고 Quartz build를 실행할 뿐 Quartz가 별도 클러스터를 생성한다고 쓰면 안 된다.", "path": "Project/openarms/core/publish/hexomap-cluster-by-code-mold.md", "url": "/Project/openarms/core/publish/hexomap-cluster-by-code-mold", "links": ["Project/openarms/core/publish", "Vocabulary/publish/taxonomy", "Vocabulary/publish/wiki-note", "wiki-link-lens"]}, {"comm": "core", "mod": "publish", "slug": "hexomap-surface-contract", "title": "HexoMap 표면 계약", "type": "decision", "status": "current", "created": "2026-07-16", "updated": "2026-07-16", "supersedes": [], "sources": ["hexomap-map.pen HexoMap 0.1.6", "WHITEBOOK.md §3.6, §4.3, §4.4, §5"], "tags": ["promoted-decision", "publish"], "summary": "HexoMap 디자인과 그래프 엔진은 별개 제품이 아니라 **published snapshot 하나를 사이에 둔 단일 계약**이며, 그 계약의 필드가 이 노트에 고정된다.", "path": "Project/openarms/core/publish/hexomap-surface-contract.md", "url": "/Project/openarms/core/publish/hexomap-surface-contract", "links": ["Vocabulary/graph", "Vocabulary/graph/ambiguous", "Vocabulary/graph/contains", "Vocabulary/graph/derive", "Vocabulary/graph/edge-weight", "Vocabulary/graph/inferred", "Vocabulary/graph/merge", "Vocabulary/graph/observed", "Vocabulary/graph/pending", "Vocabulary/graph/reclassify", "Vocabulary/graph/refutes", "Vocabulary/graph/retire", "Vocabulary/graph/revise", "Vocabulary/graph/split", "Vocabulary/graph/supersede", "Vocabulary/graph/supports", "Vocabulary/publish/hexomap", "Vocabulary/publish/wiki-node"]}, {"comm": "core", "mod": "publish", "slug": "quartz-claims", "title": "Quartz 설명 경계", "type": "summary", "status": "current", "created": "2026-07-11", "updated": "2026-07-11", "supersedes": [], "sources": ["[[Project/openarms/core/publish/quartz-오기재-정정-전수대조]]"], "tags": ["wiki-hygiene", "core/publish"], "summary": "Quartz는 문서를 발행하지만 지식 관계와 분류를 만들지는 않는다.", "path": "Project/openarms/core/publish/quartz-claims.md", "url": "/Project/openarms/core/publish/quartz-claims", "links": ["Project/openarms/core/publish", "Project/openarms/core/publish/quartz-오기재-정정-전수대조", "Vocabulary/publish/taxonomy"]}, {"comm": "core", "mod": "publish", "slug": "wiki-publication-surface-sync-충실예시", "title": "위키 승격과 공개 표면 동기화 — 충실 예시", "type": "summary", "status": "", "created": "2026-07-13", "updated": "2026-07-13", "supersedes": [], "sources": ["src/core/manager_pipeline.py:136-238", "src/core/manager_pipeline.py:415-465", "src/core/enrichment.py:32-166", "tests/test_manager_pipeline.py:273-325", "tests/test_manager_pipeline.py:451-519"], "tags": ["openarms", "wiki", "publish", "decision-promotion", "충실예시"], "summary": "OpenArms의 위키 승격은 검증 후보를 영속 DecisionNode와 WikiNote로 만든 뒤 공개 표면 갱신과 보관 카드 부착을 이어서 수행한다. 다만 이 단계들은 하나의 원자적 트랜잭션이 아니며, 현재 자동 초안기는 입력된 결정 밖의 저장소 문맥을 수집하지 않는다.", "path": "Project/openarms/core/publish/wiki-publication-surface-sync-충실예시.md", "url": "/Project/openarms/core/publish/wiki-publication-surface-sync-충실예시", "links": []}, {"comm": "core", "mod": "transport", "slug": "context-isolation", "title": "context 격리 경계", "type": "summary", "status": "current", "created": "2026-07-11", "updated": "2026-07-11", "supersedes": [], "sources": ["[[Project/openarms/core/transport/컨텍스트-아웃소싱-격리와-표면]]"], "tags": ["wiki-hygiene", "core/transport"], "summary": "context 처리 격리와 대화 표면의 가시성은 서로 다른 경계다.", "path": "Project/openarms/core/transport/context-isolation.md", "url": "/Project/openarms/core/transport/context-isolation", "links": ["Project/openarms/core/transport", "Project/openarms/core/transport/컨텍스트-아웃소싱-격리와-표면", "Vocabulary/publish/taxonomy"]}], "xedges": [], "mockXY": {"board": [800.15, 312], "condense": [935.25, 312], "gates": [1070.35, 312], "runtime": [1205.45, 312], "memory": [732.6, 429], "decision": [867.7, 429], "publish": [1002.8, 429], "transport": [1137.9, 429], "seat": [1273, 429], "cli": [935.25, 546], "seats": [1137.9, 663], "telegram": [1273, 663]}, "pills": {"core": [1047.52, 275.24, 66.56], "adapters": [1231.45, 626.24, 104]}, "palette": {"board": "#D9C87E", "condense": "#A5764F", "decision": "#C6B39A", "memory": "#AFC29B", "cli": "#655E54", "gates": "#8E86AB", "runtime": "#8A5F55", "publish": "#EAD9DB", "transport": "#5F8D7E", "seat": "#B98AA3", "seats": "#8B6F76", "telegram": "#9A6B52"}, "fallback": ["#B9A88C", "#93A68E", "#A08CA6", "#8CA0A6", "#A6968C", "#9C8AA5"], "totals": {"notes": 89, "modules": 12, "xlinks": 0}, "generated": "2026-07-16 01:28"};
+const INK="#26221A", PAPER="#FBFAF7";
+const lum = h => { h=h.replace('#',''); return .299*parseInt(h.slice(0,2),16)+.587*parseInt(h.slice(2,4),16)+.114*parseInt(h.slice(4,6),16); };
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const modColor = m => D.palette[m] || D.fallback[[...m].reduce((a,c)=>a+c.charCodeAt(0),0)%D.fallback.length];
+
+function hexPts(x,y,s){ const cx=x+s/2, cy=y+s/2, r=s/2, p=[];
+  for(let i=0;i<6;i++){ const a=Math.PI/180*60*i; p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)); }
+  return p.join(' '); }
+
+function* spiral(){ yield [0,0]; let ring=1;
+  const dirs=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
+  while(true){ let q=0,r=-ring;
+    for(const d of dirs) for(let i=0;i<ring;i++){ yield [q,r]; q+=d[0]; r+=d[1]; }
+    ring++; } }
+
+function axial(q,r,cx,cy,R){ return [cx+R*1.5*q*1.005, cy+R*Math.sqrt(3)*(r+q/2)*1.005]; }
+
+function hexBackground(){ const s3=Math.sqrt(3), br=78, parts=[];
+  for(let row=0, y=-br; y<1105+br; row++, y+=br*s3/2)
+    for(let x=-br+(row%2?br*1.5:0); x<1820+br; x+=br*3){
+      parts.push('M'+(x+br).toFixed(0)+' '+y.toFixed(0));
+      for(let i=1;i<7;i++){ const a=Math.PI/180*60*i;
+        parts.push('L'+(x+br*Math.cos(a)).toFixed(0)+' '+(y+br*Math.sin(a)).toFixed(0)); } }
+  return '<path d="'+parts.join(' ')+'" fill="none" stroke="#6E879329" stroke-width="0.8"/>'; }
+
+function tileSvg(x,y,size,fill,label,href,dataAttr){
+  const txt = lum(fill)<140?PAPER:INK, dot = txt===PAPER?'#FBFAF7DD':'#26221A99';
+  const fs = size>=150?18.5:(size>=110?14:11.5), inner = href?`href="${href}"`:'';
+  const lbl = label.length>Math.floor(size/9)?label.slice(0,Math.floor(size/9)-1)+'…':label;
+  return `<a ${inner}><g class="tile" ${dataAttr||''}>
+    <polygon points="${hexPts(x,y,size)}" fill="${fill}" stroke="#26221A33" stroke-width="1.1"/>
+    <circle cx="${x+size/2}" cy="${y+size*0.4}" r="${size*0.029}" fill="${dot}"/>
+    <text x="${x+size/2}" y="${y+size*0.63}" text-anchor="middle" fill="${txt}" font-size="${fs}" font-weight="700" font-family="JetBrains Mono,monospace">${esc(lbl)}</text>
+  </g></a>`; }
+
+function pillSvg(px,py,pw,label,href){
+  const a1 = href?`<a href="${href}">`:'<a>';
+  return `${a1}<g style="cursor:pointer"><rect x="${px}" y="${py}" rx="19.76" width="${pw}" height="39.52" fill="#FFFFFF80" stroke="${INK}" stroke-width="3"/>
+    <text x="${px+pw/2}" y="${py+26}" text-anchor="middle" fill="${INK}" font-size="15" font-weight="700" font-family="JetBrains Mono,monospace">${esc(label)}</text></g></a>`; }
+
+// ── 렌즈 1: 개요 ──────────────────────────────────────────────────────────
+function renderOverview(){
+  const svg=[hexBackground()], tiles={};
+  const extra={core:[800.15,780], adapters:[1408.1,663]};
+  for(const comm in D.communities){
+    for(const m of D.communities[comm]){
+      let xy = D.mockXY[m.name];
+      if(!xy){ xy=[...extra[comm]]; extra[comm][0]+=135.1; }
+      tiles[comm+'/'+m.name]=[xy[0]+78, xy[1]+78];
+      svg.push(tileSvg(xy[0],xy[1],156,modColor(m.name),m.name,'#/'+comm+'/'+m.name,''));
+    }
+  }
+  for(const e of D.xedges){
+    const a=tiles[e.src], b=tiles[e.dst]; if(!a||!b) continue;
+    const d=Math.hypot(b[0]-a[0],b[1]-a[1]), ux=(b[0]-a[0])/d, uy=(b[1]-a[1])/d;
+    const x1=a[0]+ux*62,y1=a[1]+uy*62,x2=b[0]-ux*62,y2=b[1]-uy*62;
+    const w=1.8+1.5*e.n/D.xedges[0].n;
+    svg.splice(1,0,`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#26221A99" stroke-width="${w}" stroke-linecap="round"/>`);
+    const mx=(x1+x2)/2,my=(y1+y2)/2;
+    svg.push(`<g><rect x="${mx-40}" y="${my-11}" rx="10" width="80" height="21" fill="#FFF" stroke="#26221A33"/>
+      <text x="${mx}" y="${my+4}" text-anchor="middle" fill="${INK}" font-size="10" font-family="Roboto Mono,monospace">links · ${e.n}</text></g>`);
+  }
+  for(const comm in D.pills){ if(!D.communities[comm]) continue;
+    const [px,py,pw]=D.pills[comm];
+    svg.push(pillSvg(px,py,pw,comm,'#/'+comm)); }
+  return svg.join('');
+}
+
+// ── 렌즈 2: 커뮤니티 (모듈별 노트 자동 배치) ─────────────────────────────
+function renderCommunity(comm){
+  const svg=[hexBackground()], mods=D.communities[comm]||[];
+  const R=62, centers={}; // 모듈 클러스터 중심을 스파이럴로
+  const superCenter=[950,560], sg=spiral();
+  for(const m of mods){ const [q,r]=sg.next().value;
+    centers[m.name]=axial(q*3.4,r*3.4,superCenter[0],superCenter[1],R); }
+  for(const m of mods){
+    const c=centers[m.name], fill=modColor(m.name);
+    const ns=D.notes.filter(n=>n.comm===comm&&n.mod===m.name);
+    const g=spiral();
+    if(!ns.length){ const [q,r]=g.next().value, [x,y]=axial(q,r,c[0],c[1],R);
+      svg.push(tileSvg(x-R,y-R,R*2,fill,m.name,m.url,'')); }
+    for(const n of ns){ const [q,r]=g.next().value, [x,y]=axial(q,r,c[0],c[1],R);
+      svg.push(tileSvg(x-R,y-R,R*2,fill,n.slug,'#/'+comm+'/'+m.name,'')); }
+    svg.push(pillSvg(c[0]-14-m.name.length*5.5, c[1]-R*2.6, 28+m.name.length*11, m.name, '#/'+comm+'/'+m.name));
+  }
+  return svg.join('');
+}
+
+// ── 렌즈 3: board (시간축 lineage 필드, 0.1.6 board lens 실측) ────────────
+function boardData(comm,mod){
+  const ns=D.notes.filter(n=>n.comm===comm&&n.mod===mod&&n.slug!=='index');
+  const dates=[...new Set(ns.map(n=>n.created||'미상'))].sort();
+  return {ns,dates};
+}
+function renderBoard(comm,mod){
+  const {ns,dates}=boardData(comm,mod);
+  const svg=['<rect width="1820" height="1105" fill="#C3D3DC"/>'];
+  const x0=550, dx=Math.min(260,Math.max(180,1000/Math.max(1,dates.length-1)));
+  const colX={}; dates.forEach((d,i)=>colX[d]=x0+i*dx);
+  svg.push(`<rect x="${x0}" y="116" width="${dx*Math.max(1,dates.length-1)||200}" height="2" fill="#71879266"/>`);
+  dates.forEach(d=>{
+    const cur = d===dates[dates.length-1];
+    svg.push(`<rect x="${colX[d]}" y="128" width="${cur?2:1}" height="790" fill="${cur?'#1783FF66':'#77909B45'}"/>`);
+    svg.push(`<text x="${colX[d]}" y="100" text-anchor="middle" fill="${cur?'#1783FF':'#7F9096'}" font-size="13" font-weight="${cur?700:600}" font-family="Roboto Mono,monospace">${esc(d.slice(5))}</text>`);
   });
+  const rowY={}, cards={};
+  ns.forEach(n=>{
+    const d=n.created||'미상'; rowY[d]=(rowY[d]||163);
+    const x=colX[d]||x0, y=rowY[d]; rowY[d]+=90;
+    cards[n.slug]=[x,y];
+    const cur=n.status==='current', st=cur?'#1783FF':'#99ADD1', sw=cur?2:1;
+    svg.push(`<g class="lcard" data-slug="${esc(n.slug)}">
+      <rect class="body" x="${x}" y="${y}" rx="10" width="206" height="60" fill="#F7FBFF" stroke="${st}" stroke-width="${sw}"/>
+      <text x="${x+14}" y="${y+26}" fill="#1A1A1A" font-size="12.5" font-weight="600" font-family="Noto Sans KR,sans-serif">${esc(n.title.length>14?n.title.slice(0,13)+'…':n.title)}</text>
+      <text x="${x+14}" y="${y+45}" fill="${cur?'#1783FF':'#8A8578'}" font-size="9" font-weight="600" font-family="Roboto Mono,monospace">${cur?'current':(n.status||'미연결')}</text>
+    </g>`);
+  });
+  ns.forEach(n=>{ n.supersedes.forEach(p=>{
+    const a=cards[p], b=cards[n.slug]; if(!a||!b) return;
+    const x1=a[0]+206,y1=a[1]+30,x2=b[0],y2=b[1]+30;
+    svg.push(`<path d="M${x1} ${y1} C ${x1+40} ${y1}, ${x2-40} ${y2}, ${x2} ${y2}" fill="none" stroke="#99ADD1" stroke-width="2.2"/>`);
+    const mx=(x1+x2)/2, my=(y1+y2)/2;
+    svg.push(`<g><rect x="${mx-38}" y="${my-12}" rx="12" width="76" height="24" fill="#1783FF" stroke="#1783FF" stroke-width="1.2"/>
+      <text x="${mx}" y="${my+4}" text-anchor="middle" fill="#FFF" font-size="10.5" font-weight="700" font-family="Roboto Mono,monospace">supersede</text></g>`);
+  });});
+  return svg.join('');
+}
+
+// 확장 원장 (0.1.6 4분면; 빈 필드 = 미연결)
+function showLedger(n){
+  const el=document.getElementById('ledger');
+  const f=(v,cls)=>v?`<span class="${cls||''}">${esc(v)}</span>`:'<span class="missing">미연결</span>';
+  const preds=n.supersedes.length?n.supersedes.map(p=>`← ${esc(p)}`).join('<br>'):'<span class="missing">미연결</span>';
+  el.innerHTML=`<div class="accent"></div>
+    <div class="eyebrow">SELECTED WIKINODE</div>
+    <div class="title" id="lg-title">${esc(n.title)}</div>
+    <div class="status" id="lg-status" style="left:${24+n.title.length*22+16}px">${esc(n.status||'미연결')}</div>
+    <a class="open" href="${n.url}">Open note ↗</a>
+    <button class="close" onclick="document.getElementById('ledger').style.display='none'">✕</button>
+    <div class="div" style="left:470px"></div><div class="div" style="left:690px"></div><div class="div" style="left:890px"></div>
+    <div class="col" style="left:24px;width:430px"><h3>WIKINOTE</h3>
+      description · ${f(n.summary)}<br>type · ${f(n.type)} &nbsp; tags · ${f(n.tags.join(', '))}<br>note_path · ${f(n.path)}</div>
+    <div class="col" style="left:494px;width:180px"><h3>LINEAGE</h3>
+      event_id · <span class="missing">미연결</span><br>event · ${n.supersedes.length?'<span class="blue">supersede</span>':'<span class="missing">미연결</span>'}<br>${preds}<br><span class="amber">→ output · this node_id</span></div>
+    <div class="col" style="left:714px;width:160px"><h3>TIME</h3>
+      valid_from · ${f(n.created)}<br>valid_to · ${n.status==='current'?'<span class="blue">current</span>':f(n.status)}<br>recorded_at · ${f(n.updated)}<br>time_lineage · <span class="missing">미연결</span></div>
+    <div class="col" style="left:914px;width:160px"><h3>TRACE</h3>
+      <span class="amber">node_id · 신규 발급</span><br>sources · ${f(n.sources.join('; '))}<br>content_hash · <span class="missing">미연결</span><br>provenance · <span class="missing">미연결</span></div>`;
+  el.style.display='block';
+}
+
+// ── rail / legend / pathbar / minimap ────────────────────────────────────
+function railOverview(){
+  let rows='<div class="tr b">▾ Project</div><div class="tr b" style="padding-left:10px">▾ openarms</div>';
+  for(const comm in D.communities){
+    rows+=`<div class="tr accent" style="padding-left:20px" onclick="location.hash='#/${comm}'">▾ ${comm}</div>`;
+    for(const m of D.communities[comm]) rows+=`<a class="tr leaf" style="padding-left:34px" href="#/${comm}/${m.name}">▪ ${esc(m.name)}</a>`;
+  }
+  rows+='<a class="tr b" href="/Vocabulary/">▸ Vocabulary</a>';
+  return rows;
+}
+function railBoard(comm,mod){
+  const {ns,dates}=boardData(comm,mod);
+  let rows=`<div class="tr b">▾ Project</div><div class="tr b" style="padding-left:10px">▾ openarms</div>
+    <div class="tr accent" style="padding-left:20px" onclick="location.hash='#/${comm}'">▾ ${comm}</div>
+    <div class="tr accent" style="padding-left:34px;font-weight:700">▾ ${esc(mod)}</div>`;
+  for(const d of dates){ rows+=`<div class="tr date" style="padding-left:48px">${esc(d)}</div>`;
+    for(const n of ns.filter(x=>(x.created||'미상')===d))
+      rows+=`<a class="tr leaf" style="padding-left:64px" href="javascript:void(0)" data-slug="${esc(n.slug)}" onclick="showLedger(window.__notes[this.dataset.slug])">▪ ${esc(n.title.length>16?n.title.slice(0,15)+'…':n.title)}</a>`; }
+  rows+='<a class="tr b" href="/Vocabulary/">▸ Vocabulary</a>';
+  return rows;
+}
+function railCommon(rows){
+  return `<div><div class="rh">tree</div>${rows}</div>
+    <div><div class="rh">wiki search</div><div class="box ph">search: module / doc…</div><a class="btn" href="/" style="margin-top:8px">search</a></div>
+    <div><div class="rh">dataset</div><div class="box"><span>openarms</span><span>▾</span></div></div>
+    <div><div class="rh">stats</div>
+      <div class="st"><span>notes</span><span>${D.totals.notes}</span></div>
+      <div class="st"><span>modules</span><span>${D.totals.modules}</span></div>
+      <div class="st"><span>cross links</span><span>${D.totals.xlinks}</span></div></div>`;
+}
+const VOCAB=['supersede','supports','refutes','contains','observed','inferred','ambiguous','edge-weight','pending','current'];
+const EVENTS=['revise','derive','supersede','merge','split','retire','reclassify'];
+function legendHtml(kind){
+  const chips=t=>`<a class="chip" href="/Vocabulary/graph/${t}">${t}</a>`;
+  if(kind==='board')
+    return `<h2>EDGE · EVENT GRAMMAR</h2><div>${EVENTS.map(chips).join('')}</div>
+      <p>edge_status · edge_weight 미연결 — published snapshot 계약 착지 전.<br>supersede 선은 frontmatter 계보의 투영이다.</p>`;
+  return `<h2>TYPED EDGES · VOCABULARY</h2><div>${VOCAB.map(chips).join('')}</div>
+    <p>edge_status · edge_weight 미연결 — published snapshot 계약 착지 전.<br>현재 선은 노트 링크 집계의 투영이다.</p>`;
+}
+function pathbarHtml(parts){
+  let html='<a href="#/">openarms</a>', acc='';
+  for(const p of parts){ acc+='/'+p; html+=` / <a href="#${acc}">${esc(p)}</a>`; }
+  return html;
+}
+
+// ── 라우터 ────────────────────────────────────────────────────────────────
+window.__notes={}; D.notes.forEach(n=>window.__notes[n.slug]=n);
+let vb=[0,0,1820,1105];
+function route(){
+  const h=location.hash.replace(/^#\/?/,''), parts=h?h.split('/'):[];
+  const map=document.getElementById('map'), rail=document.getElementById('rail'), legend=document.getElementById('legend');
+  document.getElementById('ledger').style.display='none';
+  let svgBody='', railRows='', legendKind='overview', crumbs=[];
+  if(parts.length===0){ svgBody=renderOverview(); railRows=railOverview(); }
+  else if(parts.length===1 && D.communities[parts[0]]){ svgBody=renderCommunity(parts[0]); railRows=railOverview(); crumbs=[parts[0]]; }
+  else if(parts.length===2){ svgBody=renderBoard(parts[0],parts[1]); railRows=railBoard(parts[0],parts[1]); legendKind='board'; crumbs=parts; }
+  else { svgBody=renderOverview(); railRows=railOverview(); }
+  map.innerHTML=svgBody;
+  document.getElementById('minimap').innerHTML=svgBody+`<rect id="mmview" fill="none" stroke="#26221A" stroke-width="14"/>`;
+  rail.innerHTML=railCommon(railRows);
+  legend.innerHTML=legendHtml(legendKind);
+  document.getElementById('pathbar').innerHTML=pathbarHtml(crumbs);
+  map.querySelectorAll('.lcard').forEach(el=>el.addEventListener('click',()=>showLedger(window.__notes[el.dataset.slug])));
+  vb=[0,0,1820,1105]; apply();
+}
+window.addEventListener('hashchange',route);
+
+// ── 뷰포트 (zoom/pan/minimap 동기화) ──────────────────────────────────────
+const svgEl=document.getElementById('map'), badge=document.getElementById('zbadge');
+function apply(){ svgEl.setAttribute('viewBox',vb.join(' '));
+  badge.textContent=(1820/vb[2]).toFixed(1)+'x';
+  const mm=document.getElementById('mmview');
+  if(mm){ mm.setAttribute('x',vb[0]); mm.setAttribute('y',vb[1]); mm.setAttribute('width',vb[2]); mm.setAttribute('height',vb[3]); } }
+function zoom(k,ox,oy){ const nw=Math.min(3600,Math.max(450,vb[2]*k));
+  const mx=vb[0]+ox*vb[2], my=vb[1]+oy*vb[3];
+  vb=[mx-ox*nw, my-oy*nw*1105/1820, nw, nw*1105/1820]; apply(); }
+svgEl.addEventListener('wheel',e=>{ e.preventDefault(); zoom(e.deltaY>0?1.12:1/1.12, e.offsetX/svgEl.clientWidth, e.offsetY/svgEl.clientHeight); },{passive:false});
+document.getElementById('zin').onclick=()=>zoom(1/1.25,.5,.5);
+document.getElementById('zout').onclick=()=>zoom(1.25,.5,.5);
+document.getElementById('zfit').onclick=()=>{ vb=[0,0,1820,1105]; apply(); };
+let drag=null;
+svgEl.addEventListener('mousedown',e=>drag=[e.clientX,e.clientY]);
+window.addEventListener('mouseup',()=>drag=null);
+window.addEventListener('mousemove',e=>{ if(!drag) return;
+  vb[0]-=(e.clientX-drag[0])*vb[2]/svgEl.clientWidth;
+  vb[1]-=(e.clientY-drag[1])*vb[3]/svgEl.clientHeight;
+  drag=[e.clientX,e.clientY]; apply(); });
+
+document.getElementById('gen').textContent='content sync '+D.generated;
+route();
 </script>
 </body></html>
