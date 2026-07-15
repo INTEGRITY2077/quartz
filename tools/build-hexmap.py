@@ -101,15 +101,24 @@ def split_frames(html: str) -> dict[str, str]:
             raise SystemExit(f"export에 프레임 없음: {name}")
         start = html.rfind("<div", 0, i)
         depth, j = 0, start
+        token = re.compile(r"<div\b[^>]*?(/?)>|</div>")
         while j < len(html):
-            m = re.compile(r"<div\b|</div>").search(html, j)
+            m = token.search(html, j)
             if not m:
                 break
-            depth += 1 if m.group(0) == "<div" else -1
+            if m.group(0) == "</div>":
+                depth -= 1
+            elif m.group(1) != "/":  # 자기닫힘 <div ... />는 깊이 불변
+                depth += 1
             j = m.end()
             if depth == 0:
                 break
         frames[key] = html[start:j]
+    # 무결성: 각 템플릿에 프레임 마커가 정확히 1개여야 한다 (파싱 오염 = 이중 렌더 사고)
+    for key, body in frames.items():
+        n = body.count('data-pencil-name="HexMap')
+        if n != 1:
+            raise SystemExit(f"프레임 분리 오염: {key} 안에 프레임 마커 {n}개")
     return frames
 
 
