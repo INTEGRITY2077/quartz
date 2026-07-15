@@ -374,9 +374,9 @@ function zoomAt(k, px, py){
   const ns=Math.min(4, Math.max(0.7, iScale*k)); // 하한 0.7x (유저 지시)
   if(ns<=0.7+1e-6 && k<1){
     iScale=0.7; applyF();
-    // 바닥(원본 배율)에서 줌아웃을 이어가면(3틱) 상위 렌즈로 복귀
-    floorHits=(Date.now()-lastFloor<800)?floorHits+1:1; lastFloor=Date.now();
-    if(floorHits>=3 && Date.now()-lastSwitch>700){
+    // 0.7x는 머무는 배율 — 바닥에서 연속으로 5틱 더 굴릴 때만 상위 렌즈 복귀
+    floorHits=(Date.now()-lastFloor<500)?floorHits+1:1; lastFloor=Date.now();
+    if(floorHits>=5 && Date.now()-lastSwitch>700){
       floorHits=0; lastSwitch=Date.now();
       if(lensKey==='board'||lensKey==='ledger') route('#/'+lensParts[0]);
       else if(lensKey!=='overview') route('#/');
