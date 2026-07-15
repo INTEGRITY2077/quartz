@@ -1,16 +1,36 @@
+import { h } from "preact"
 import { PageLayout, SharedLayout } from "./quartz/cfg"
+import { QuartzComponent } from "./quartz/components/types"
 import * as Component from "./quartz/components"
+import {
+  hexMapExplorerFilter,
+  hexMapExplorerMap,
+  hexMapExplorerSort,
+} from "./quartz/util/explorerPolicy"
+
+const explorerOptions = {
+  sortFn: hexMapExplorerSort,
+  mapFn: hexMapExplorerMap,
+  filterFn: hexMapExplorerFilter,
+}
+
+const GlossaryBottomSection: QuartzComponent = () =>
+  h("section", { class: "glossary-bottom-section" }, [
+    h("h2", {}, "Vocabulary"),
+    h("p", {}, [
+      "이 페이지에서 쓰인 조어는 ",
+      h("a", { href: "/Vocabulary" }, "Vocabulary"),
+      "에서 정의·권위출처·우리용법·별칭을 확인할 수 있습니다.",
+    ]),
+  ])
 
 // components shared across all pages
 export const sharedPageComponents: SharedLayout = {
   head: Component.Head(),
   header: [],
-  afterBody: [],
+  afterBody: [GlossaryBottomSection],
   footer: Component.Footer({
-    links: {
-      GitHub: "https://github.com/jackyzha0/quartz",
-      "Discord Community": "https://discord.gg/cRFFHYye7t",
-    },
+    links: {},
   }),
 }
 
@@ -38,10 +58,13 @@ export const defaultContentPageLayout: PageLayout = {
         { Component: Component.ReaderMode() },
       ],
     }),
-    Component.Explorer(),
+    Component.Explorer(explorerOptions),
   ],
   right: [
-    Component.Graph(),
+    Component.Graph({
+      localGraph: { showTags: true, removeTags: ["promoted-decision"] },
+      globalGraph: { showTags: true, removeTags: ["promoted-decision"] },
+    }),
     Component.DesktopOnly(Component.TableOfContents()),
     Component.Backlinks(),
   ],
@@ -62,7 +85,7 @@ export const defaultListPageLayout: PageLayout = {
         { Component: Component.Darkmode() },
       ],
     }),
-    Component.Explorer(),
+    Component.Explorer(explorerOptions),
   ],
   right: [],
 }
