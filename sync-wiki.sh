@@ -81,7 +81,7 @@ for note in sorted(content.glob("*.md")):
     # Keep Quartz prettyLinks from treating a slash inside a human title as a path.
     print(f"- [{title}<!-- title -->]({path})")
 PY
-  printf '\n## 갈래\n\n- [[Vocabulary/index|Vocabulary]]\n- [[Project/openarms/index|Project]]\n- [HexMap 지도](/static/hexmap.html)\n'
+  printf '\n## 갈래\n\n- [[Vocabulary/index|Vocabulary]]\n- [[Project/openarms/index|Project]]\n- [HexMap 지도](/static/hexmap.html?v=%s)\n' "$(date +%s)"
 } > "$CONTENT/index.md"
 echo "wrote $CONTENT/index.md"
 
