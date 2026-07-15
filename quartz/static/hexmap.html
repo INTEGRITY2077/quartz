@@ -8210,9 +8210,9 @@ window.__notes={}; D.notes.forEach(n=>window.__notes[n.comm+'/'+n.mod+'/'+n.slug
 const stage=document.getElementById('stage'), wrap=document.getElementById('stage-wrap');
 let scale=1, tx=0, ty=0, lensKey='overview', lensParts=[];
 function fitAll(){ scale=Math.min(innerWidth/1820, innerHeight/1213); tx=(innerWidth-1820*scale)/2; ty=(innerHeight-1213*scale)/2; applyT(); }
-function fit(){ // 초기 뷰 = 실측 100% (디자인 픽셀 그대로), 지도 중심 정렬 — 축소 뭉개짐 금지
-  scale=Math.max(1, Math.min(innerWidth/1820, innerHeight/1213));
-  tx=innerWidth/2-980*scale; ty=innerHeight/2-560*scale; applyT(); }
+function fit(){ // 초기 뷰 = 폭 맞춤: 목업 한 장이 통째로 보인다. 세로 여유가 있으면 수직 중앙.
+  scale=innerWidth/1820;
+  tx=0; ty=Math.max(0,(innerHeight-1213*scale)/2); applyT(); }
 function applyT(){ stage.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`; }
 addEventListener('resize', applyT);
 
