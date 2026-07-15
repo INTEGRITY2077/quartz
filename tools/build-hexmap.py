@@ -315,16 +315,18 @@ function bindBoard(root, parts){
   if(field&&proto){
     const px=el=>parseFloat((el.style.left||getComputedStyle(el).left))||0;
     const py=el=>parseFloat((el.style.top||getComputedStyle(el).top))||0;
-    const cols={};
+    // 열 중심 = 날짜 라벨의 중심. 카드 left = 열 중심 - 103 (카드 206 중심 정렬)
+    const centers={};
     allName(root,'^="lineage:date:"').forEach(el=>{
       const d=el.getAttribute('data-pencil-name').split(':')[2];
-      cols[d]=px(el)+ (el.offsetWidth? (el.offsetWidth-206)/2 : -55);
+      centers[d]=px(el)+(el.offsetWidth||109)/2;
     });
-    const colKeys=Object.keys(cols).sort();
+    const colKeys=Object.keys(centers).sort();
+    const cols={}; colKeys.forEach(d=>cols[d]=centers[d]-103);
     const occupancy={};
     allName(root,'^="lineage-node:"').forEach(el=>{
-      const x=px(el); let best=null;
-      for(const d of colKeys){ if(Math.abs(cols[d]-x)<130 && (best===null||Math.abs(cols[d]-x)<Math.abs(cols[best]-x))) best=d; }
+      const cx=px(el)+103; let best=null;
+      for(const d of colKeys){ if(Math.abs(centers[d]-cx)<200 && (best===null||Math.abs(centers[d]-cx)<Math.abs(centers[best]-cx))) best=d; }
       if(best!=null) occupancy[best]=Math.max(occupancy[best]||0, py(el));
     });
     ns.filter(n=>!seen.has(n.slug)).forEach(n=>{
@@ -332,7 +334,7 @@ function bindBoard(root, parts){
       const d=cols[key]!=null?key:colKeys[colKeys.length-1];
       if(d==null) return;
       const top=(occupancy[d]||73)+90;
-      if(top>860) return; // 열 넘침이면 조용히 버리지 않고 트리에서만 접근 가능 — 스크롤 열은 후속
+      if(top>1005) return; // 필드 바닥 초과만 제외 (트리에서 접근 가능)
       occupancy[d]=top;
       const c=proto.cloneNode(true);
       c.setAttribute('data-pencil-name','lineage-node:'+n.slug);
