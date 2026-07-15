@@ -168,9 +168,10 @@ HTML_SHELL = r"""<!doctype html>
   #sea { flex:1; background:#C3D3DC; overflow:hidden; position:relative; }
   svg#map { width:100%; height:100%; cursor:grab; } svg#map:active { cursor:grabbing; }
   .tile:hover polygon { stroke:#26221A; stroke-width:2.6; }
-  #rail { position:absolute; left:16px; top:16px; width:320px; max-height:calc(100% - 32px); overflow:auto; background:#FFF; border:1px solid #E2DCCF; border-radius:8px; padding:21px; display:flex; flex-direction:column; gap:16px; }
-  .rh { font-family:'Roboto Mono',monospace; font-size:13px; letter-spacing:.7px; color:#8A8578; margin-bottom:5px; }
-  .tr { display:block; font-size:13.5px; color:#55504E; line-height:1.65; text-decoration:none; cursor:pointer; }
+  #rail { position:absolute; left:16px; top:16px; width:390px; max-height:calc(100% - 250px); overflow:auto; background:#FFF; border:1px solid #E2DCCF; border-radius:8px; padding:21px; display:flex; flex-direction:column; gap:18px; }
+  .rh { font-family:'Roboto Mono',monospace; font-size:14px; letter-spacing:.7px; color:#8A8578; margin-bottom:6px; }
+  .tr { display:block; font-size:17px; color:#55504E; line-height:1.62; text-decoration:none; cursor:pointer; font-family:'Inter','Noto Sans KR',sans-serif; }
+  .board-tree .tr { font-size:14px; font-family:'Noto Sans KR',sans-serif; }
   .tr.b { color:#26221A; font-weight:600; } .tr.accent { color:#7A3B2E; font-weight:600; }
   .tr.leaf:hover { color:#26221A; text-decoration:underline; }
   .tr.date { font-family:'Roboto Mono',monospace; font-size:12px; color:#7F9096; }
@@ -179,7 +180,7 @@ HTML_SHELL = r"""<!doctype html>
   .btn { background:#EFEAE0; border-radius:4px; padding:10px 0; text-align:center; font-weight:600; font-size:14px; color:#55504E; text-decoration:none; display:block; cursor:pointer; }
   .st { display:flex; justify-content:space-between; font-size:13px; color:#55504E; line-height:1.8; }
   .st span:last-child { font-family:'Roboto Mono',monospace; color:#26221A; }
-  #legend { position:absolute; left:352px; bottom:16px; background:#FFF; border:1px solid #E2DCCF; border-radius:8px; padding:13px 15px; max-width:560px; }
+  #legend { position:absolute; left:16px; bottom:16px; background:#FFF; border:1px solid #E2DCCF; border-radius:8px; padding:13px 15px; max-width:560px; }
   #legend h2 { font-family:'Roboto Mono',monospace; font-size:11px; letter-spacing:.8px; color:#8A8578; margin-bottom:8px; }
   .chip { display:inline-block; margin:0 5px 6px 0; padding:2px 9px; border:1px solid #1783FF; border-radius:10px; background:#EAF3FF; color:#1783FF; font-family:'Roboto Mono',monospace; font-size:10.5px; font-weight:700; text-decoration:none; }
   .chip:hover { background:#1783FF; color:#fff; }
@@ -401,10 +402,12 @@ function railBoard(comm,mod){
   rows+='<a class="tr b" href="/Vocabulary/">▸ Vocabulary</a>';
   return rows;
 }
-function railCommon(rows){
-  return `<div><div class="rh">tree</div>${rows}</div>
-    <div><div class="rh">wiki search</div><div class="box ph">search: module / doc…</div><a class="btn" href="/" style="margin-top:8px">search</a></div>
-    <div><div class="rh">dataset</div><div class="box"><span>openarms</span><span>▾</span></div></div>
+function railCommon(rows, board){
+  return `<div class="${board?'board-tree':''}"><div class="rh">tree</div>${rows}</div>
+    <div><div class="rh">wiki search</div>
+      <div class="box"><span>openarms</span><span>▾</span></div>
+      <div class="box ph" style="margin-top:8px">search: module / doc…</div>
+      <a class="btn" href="/" style="margin-top:8px">search</a></div>
     <div><div class="rh">stats</div>
       <div class="st"><span>notes</span><span>${D.totals.notes}</span></div>
       <div class="st"><span>modules</span><span>${D.totals.modules}</span></div>
@@ -440,7 +443,7 @@ function route(){
   else { svgBody=renderOverview(); railRows=railOverview(); }
   map.innerHTML=svgBody;
   document.getElementById('minimap').innerHTML=svgBody+`<rect id="mmview" fill="none" stroke="#26221A" stroke-width="14"/>`;
-  rail.innerHTML=railCommon(railRows);
+  rail.innerHTML=railCommon(railRows, parts.length===2);
   legend.innerHTML=legendHtml(legendKind);
   document.getElementById('pathbar').innerHTML=pathbarHtml(crumbs);
   map.querySelectorAll('.lcard').forEach(el=>el.addEventListener('click',()=>showLedger(window.__notes[el.dataset.slug])));
