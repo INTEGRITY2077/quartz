@@ -8369,11 +8369,21 @@ function bindBoard(root, parts){
     const colKeys=Object.keys(centers).sort();
     const cols={}; colKeys.forEach(d=>cols[d]=centers[d]-103);
     const occupancy={};
+    const colLefts={};
     allName(root,'^="lineage-node:"').forEach(el=>{
       const cx=px(el)+103; let best=null;
       for(const d of colKeys){ if(Math.abs(centers[d]-cx)<200 && (best===null||Math.abs(centers[d]-cx)<Math.abs(centers[best]-cx))) best=d; }
-      if(best!=null) occupancy[best]=Math.max(occupancy[best]||0, py(el));
+      if(best!=null){
+        occupancy[best]=Math.max(occupancy[best]||0, py(el));
+        (colLefts[best]=colLefts[best]||[]).push(px(el));
+      }
     });
+    // 열의 카드 left 기준 = 그 열 디자인 카드들의 최빈 left (라벨 중심과의 편차 제거)
+    colKeys.forEach(d=>{ const ls=colLefts[d]; if(ls&&ls.length){
+      const freq={}; let best=ls[0];
+      ls.forEach(v=>{ freq[v]=(freq[v]||0)+1; if(freq[v]>freq[best]||(freq[v]===freq[best]&&v<best)) best=v; });
+      cols[d]=best;
+    }});
     ns.filter(n=>!seen.has(n.slug)).forEach(n=>{
       const key=(n.created||'').slice(5).replace('-','.');
       const d=cols[key]!=null?key:colKeys[colKeys.length-1];
