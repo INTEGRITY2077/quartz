@@ -8220,6 +8220,7 @@ function mount(key, parts){
   lensKey=key; lensParts=parts||[];
   stage.innerHTML='';
   stage.appendChild(document.getElementById('lens-'+key).content.cloneNode(true));
+  while(stage.children.length>1) stage.children[1].remove(); // 루트는 프레임 1개만 — 파서 잔여 조각 방어
   const root=stage.firstElementChild;
   root.style.position='absolute'; root.style.left='0px'; root.style.top='0px';
   bind(root, key, parts);
@@ -8335,8 +8336,9 @@ function bindBoard(root, parts){
       const c=proto.cloneNode(true);
       c.setAttribute('data-pencil-name','lineage-node:'+n.slug);
       c.style.left=cols[d]+'px'; c.style.top=top+'px';
-      const t=c.querySelector('div,span');
-      if(t){ t.textContent=n.title.slice(0,14); t.style.whiteSpace='nowrap'; t.style.width='auto'; }
+      c.querySelectorAll('div,span').forEach(e=>{ e.style.whiteSpace='nowrap'; });
+      const t=[...c.querySelectorAll('div,span')].find(e=>e.children.length===0&&e.textContent.trim());
+      if(t){ t.textContent=n.title.slice(0,14); t.style.width='auto'; }
       c.dataset.hxLink=1; c.addEventListener('click',()=>openLedger(root,n));
       field.appendChild(c);
     });
