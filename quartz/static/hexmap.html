@@ -698,7 +698,7 @@
               data-pencil-name="wordmark"
               class="text-[18px]/[normal] box-border text-[#26221A] font-[Lato,system-ui,sans-serif] font-bold tracking-[0.5px] text-left [white-space:nowrap]"
             >
-              HexoMap
+              HexMap
             </div>
           </div>
           <div
@@ -2667,7 +2667,7 @@
               data-pencil-name="wordmark"
               class="text-[18px]/[normal] box-border text-[#26221A] font-[Lato,system-ui,sans-serif] font-bold tracking-[0.5px] text-left [white-space:nowrap]"
             >
-              HexoMap
+              HexMap
             </div>
           </div>
           <div
@@ -3933,7 +3933,7 @@
               data-pencil-name="wordmark"
               class="text-[18px]/[normal] box-border text-[#26221A] font-[Lato,system-ui,sans-serif] font-bold tracking-[0.5px] text-left [white-space:nowrap]"
             >
-              HexoMap
+              HexMap
             </div>
           </div>
           <div
@@ -5462,7 +5462,7 @@
               data-pencil-name="wordmark"
               class="text-[18px]/[normal] box-border text-[#26221A] font-[Lato,system-ui,sans-serif] font-bold tracking-[0.5px] text-left [white-space:nowrap]"
             >
-              HexoMap
+              HexMap
             </div>
           </div>
           <div
@@ -7136,7 +7136,7 @@
               data-pencil-name="wordmark"
               class="text-[18px]/[normal] box-border text-[#26221A] font-[Lato,system-ui,sans-serif] font-bold tracking-[0.5px] text-left [white-space:nowrap]"
             >
-              HexoMap
+              HexMap
             </div>
           </div>
           <div
@@ -8218,6 +8218,7 @@ function mount(key, parts){
   stage.innerHTML='';
   stage.appendChild(document.getElementById('lens-'+key).content.cloneNode(true));
   const root=stage.firstElementChild;
+  root.style.position='absolute'; root.style.left='0px'; root.style.top='0px';
   bind(root, key, parts);
   fit();
 }
@@ -8256,10 +8257,10 @@ function bind(root, key, parts){
     const v=el.getAttribute('data-pencil-name').split(':')[1];
     if(!['groups','more'].includes(v)) el.addEventListener('click',()=>location.href='/Vocabulary/graph/'+v);
   });
-  // path-bar 결속
-  const pb=byName(root,'path-bar');
-  if(pb){ const t=pb.querySelector('*:last-child')||pb;
-    t.textContent='openarms'+(parts&&parts.length?' / '+parts.join(' / '):''); }
+  // path-bar 결속 (디자인의 c1=루트, c2=하위 경로)
+  const c1=byName(root,'c1'), c2=byName(root,'c2');
+  if(c1) c1.textContent='openarms';
+  if(c2) c2.textContent=(parts&&parts.length?' / '+parts.join(' / '):'');
   if(key==='board'||key==='ledger') bindBoard(root, parts);
   // footer 우측에 sync 시각
   const foot=byName(root,'footer'); if(foot){ const s=document.createElement('span');
@@ -8280,16 +8281,36 @@ function bindBoard(root, parts){
     el.dataset.hxLink=1;
     if(n){ seen.add(n.slug); el.addEventListener('click',()=>openLedger(root,n)); }
   });
-  // 디자인에 없는 신규 노트 = 카드 복제 append (A2: 기존 좌표 불변)
+  // 디자인에 없는 신규 노트 = 카드 복제 append (A2: 기존 좌표 불변, 자기 날짜 열의 빈 슬롯에)
   const field=byName(root,'lineage-ledger-field');
   const proto=byName(root,'lineage-node:card-lane-evidence')||allName(root,'^="lineage-node:"')[0];
-  if(field&&proto){ let k=0;
+  if(field&&proto){
+    const px=el=>parseFloat((el.style.left||getComputedStyle(el).left))||0;
+    const py=el=>parseFloat((el.style.top||getComputedStyle(el).top))||0;
+    const cols={};
+    allName(root,'^="lineage:date:"').forEach(el=>{
+      const d=el.getAttribute('data-pencil-name').split(':')[2];
+      cols[d]=px(el)+ (el.offsetWidth? (el.offsetWidth-206)/2 : -55);
+    });
+    const colKeys=Object.keys(cols).sort();
+    const occupancy={};
+    allName(root,'^="lineage-node:"').forEach(el=>{
+      const x=px(el); let best=null;
+      for(const d of colKeys){ if(Math.abs(cols[d]-x)<130 && (best===null||Math.abs(cols[d]-x)<Math.abs(cols[best]-x))) best=d; }
+      if(best!=null) occupancy[best]=Math.max(occupancy[best]||0, py(el));
+    });
     ns.filter(n=>!seen.has(n.slug)).forEach(n=>{
+      const key=(n.created||'').slice(5).replace('-','.');
+      const d=cols[key]!=null?key:colKeys[colKeys.length-1];
+      if(d==null) return;
+      const top=(occupancy[d]||73)+90;
+      if(top>860) return; // 열 넘침이면 조용히 버리지 않고 트리에서만 접근 가능 — 스크롤 열은 후속
+      occupancy[d]=top;
       const c=proto.cloneNode(true);
       c.setAttribute('data-pencil-name','lineage-node:'+n.slug);
-      c.style.left=(1450)+'px'; c.style.top=(500+k*90)+'px'; k++;
+      c.style.left=cols[d]+'px'; c.style.top=top+'px';
       const t=c.querySelector('div,span'); if(t) t.textContent=n.title.slice(0,14);
-      c.dataset.hxLink=1; c.addEventListener('click',()=>openLedger(field.closest('[data-pencil-name]')?.parentElement||root,n));
+      c.dataset.hxLink=1; c.addEventListener('click',()=>openLedger(root,n));
       field.appendChild(c);
     });
   }
