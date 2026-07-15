@@ -140,7 +140,7 @@ SHELL = r"""<!doctype html>
 <html lang="ko"><head>__HEAD__
 <style>
   html,body { height:100%; overflow:hidden; background:#FBFAF7; }
-  #stage-wrap { position:fixed; inset:0; overflow:hidden; }
+  #stage-wrap { position:fixed; inset:0; overflow:hidden; background:#C3D3DC; }
   #stage { position:absolute; transform-origin:0 0; }
   [data-hx-link] { cursor:pointer; }
   [data-hx-link]:hover { filter:brightness(0.96); }
@@ -157,9 +157,12 @@ window.__notes={}; D.notes.forEach(n=>window.__notes[n.comm+'/'+n.mod+'/'+n.slug
 // ── 렌즈 스테이지: 디자인 프레임 clone + 스케일 ──────────────────────────
 const stage=document.getElementById('stage'), wrap=document.getElementById('stage-wrap');
 let scale=1, tx=0, ty=0, lensKey='overview', lensParts=[];
-function fit(){ scale=Math.min(innerWidth/1820, innerHeight/1213); tx=(innerWidth-1820*scale)/2; ty=(innerHeight-1213*scale)/2; applyT(); }
+function fitAll(){ scale=Math.min(innerWidth/1820, innerHeight/1213); tx=(innerWidth-1820*scale)/2; ty=(innerHeight-1213*scale)/2; applyT(); }
+function fit(){ // 초기 뷰 = 실측 100% (디자인 픽셀 그대로), 지도 중심 정렬 — 축소 뭉개짐 금지
+  scale=Math.max(1, Math.min(innerWidth/1820, innerHeight/1213));
+  tx=innerWidth/2-980*scale; ty=innerHeight/2-560*scale; applyT(); }
 function applyT(){ stage.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`; }
-addEventListener('resize', fit);
+addEventListener('resize', applyT);
 
 function mount(key, parts){
   lensKey=key; lensParts=parts||[];
@@ -209,6 +212,11 @@ function bind(root, key, parts){
   const c1=byName(root,'c1'), c2=byName(root,'c2');
   if(c1) c1.textContent='openarms';
   if(c2) c2.textContent=(parts&&parts.length?' / '+parts.join(' / '):'');
+  // 디자인의 줌 컨트롤 배선 (+ / − / ⛶=전체 조망)
+  const zp=byName(root,'plus'), zm=byName(root,'minus'), zf=byName(root,'fs');
+  if(zp){ zp.dataset.hxLink=1; zp.addEventListener('click',()=>zoomAt(1.25, innerWidth/2, innerHeight/2)); }
+  if(zm){ zm.dataset.hxLink=1; zm.addEventListener('click',()=>zoomAt(1/1.25, innerWidth/2, innerHeight/2)); }
+  if(zf){ zf.dataset.hxLink=1; zf.addEventListener('click',()=>fitAll()); }
   if(key==='board'||key==='ledger') bindBoard(root, parts);
   // footer 우측에 sync 시각
   const foot=byName(root,'footer'); if(foot){ const s=document.createElement('span');
@@ -302,12 +310,16 @@ function onRoute(){
 addEventListener('hashchange', onRoute);
 
 let lastSwitch=0;
+function zoomAt(k, px, py){
+  const ns=Math.min(4, Math.max(0.2, scale*k));
+  tx=px-(px-tx)*ns/scale; ty=py-(py-ty)*ns/scale;
+  scale=ns; applyT(); semantic();
+}
 wrap.addEventListener('wheel', e=>{
   e.preventDefault();
-  const k=e.deltaY>0?1/1.1:1.1;
-  const ns=Math.min(4, Math.max(0.2, scale*k));
-  tx=e.clientX-(e.clientX-tx)*ns/scale; ty=e.clientY-(e.clientY-ty)*ns/scale;
-  scale=ns; applyT();
+  zoomAt(e.deltaY>0?1/1.1:1.1, e.clientX, e.clientY);
+},{passive:false});
+function semantic(){
   const base=Math.min(innerWidth/1820, innerHeight/1213);
   if(Date.now()-lastSwitch<700) return;
   const rel=scale/base;
@@ -323,7 +335,7 @@ wrap.addEventListener('wheel', e=>{
     if(lensKey==='board'||lensKey==='ledger') route('#/'+lensParts[0]);
     else if(lensKey!=='overview') route('#/');
   }
-},{passive:false});
+}
 let drag=null;
 wrap.addEventListener('mousedown',e=>{ if(e.target.closest('[data-hx-link]')) return; drag=[e.clientX,e.clientY]; });
 addEventListener('mouseup',()=>drag=null);
