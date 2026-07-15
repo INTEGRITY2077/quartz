@@ -227,7 +227,11 @@ function bind(root, key, parts){
     const pill=byName(root,'continent-pill:'+comm)||byName(root,'continent-pill-label:'+comm);
     if(pill){ pill.dataset.hxLink=1; pill.addEventListener('click',()=>route('#/'+comm)); }
   }
-  for(const pfx of ['folder:','preview:','label:','dot:']){
+  // 라벨·점은 포인터 투과 — 호버·클릭은 육각 본체(folder/preview)로만 (호버 깜빡임 방지)
+  for(const pfx of ['label:','dot:']){
+    allName(root,'^="'+pfx+'"').forEach(el=>{ el.style.pointerEvents='none'; });
+  }
+  for(const pfx of ['folder:','preview:']){
   allName(root,'^="'+pfx+'"').forEach(el=>{
     const segs=el.getAttribute('data-pencil-name').split(':');
     el.dataset.hxLink=1;
@@ -388,7 +392,9 @@ function zoomAt(k, px, py){
   const ly=Math.min(1105, Math.max(0,(py-fr.y)/u));
   const ns=Math.min(4, Math.max(0.7, iScale*k)); // 하한 0.7x (유저 지시)
   if(ns<=0.7+1e-6 && k<1){
-    iScale=0.7; applyF();
+    iScale=0.7;
+    ix=1820*(1-iScale)/2; iy=1105*(1-iScale)/2; // 바닥 도달 = 중앙 정렬 스냅 (구석 매몰 방지)
+    applyF();
     // 0.7x는 머무는 배율 — 바닥에서 연속으로 5틱 더 굴릴 때만 상위 렌즈 복귀
     floorHits=(Date.now()-lastFloor<500)?floorHits+1:1; lastFloor=Date.now();
     if(floorHits>=5 && Date.now()-lastSwitch>700){
