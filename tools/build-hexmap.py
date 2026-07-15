@@ -149,7 +149,7 @@ SHELL = r"""<!doctype html>
 <html lang="ko"><head>__HEAD__
 <style>
   html,body { height:100%; overflow:hidden; background:#FBFAF7; }
-  #stage-wrap { position:fixed; inset:0; overflow:hidden; background:#C3D3DC; }
+  #stage-wrap { position:fixed; inset:0; overflow:hidden; background:#FBFAF7; }
   #stage { position:absolute; transform-origin:0 0; }
   [data-hx-link] { cursor:pointer; }
   [data-hx-link]:hover { filter:brightness(0.96); }
@@ -171,7 +171,7 @@ function fit(){ // 초기 뷰 = 폭 맞춤: 목업 한 장이 통째로 보인�
   scale=innerWidth/1820;
   tx=0; ty=Math.max(0,(innerHeight-1213*scale)/2); applyT(); }
 function applyT(){ stage.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`; }
-addEventListener('resize', applyT);
+addEventListener('resize', fit);
 
 function mount(key, parts){
   lensKey=key; lensParts=parts||[];
