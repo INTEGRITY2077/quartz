@@ -426,6 +426,10 @@ function applyF(){
   // → 최소 배율(전체 보기)에선 정확히 풀 박스
   const vp=stage.querySelector('[data-pencil-name="viewport"]');
   if(vp){
+    // 박스는 반드시 미니맵의 자식·border-box — 부모가 달라 프레임 좌표로 그려지며 이탈하던 결함 봉인
+    const mm=stage.querySelector('[data-pencil-name="minimap"],[data-pencil-name="lineage-ledger-minimap"]');
+    if(mm&&vp.parentElement!==mm){ mm.appendChild(vp); vp.style.position='absolute'; }
+    vp.style.boxSizing='border-box'; vp.style.margin='0'; vp.style.transform='none';
     const x0=Math.max(0, -ix/iScale), x1=Math.min(1820, (-ix+1820)/iScale);
     const y0=Math.max(0, -iy/iScale), y1=Math.min(1105, (-iy+1105)/iScale);
     vp.style.left=(x0/1820*234).toFixed(1)+'px'; vp.style.top=(y0/1105*162).toFixed(1)+'px';
@@ -463,7 +467,7 @@ wrap.addEventListener('wheel', e=>{
 },{passive:false});
 function semantic(px,py){
   if(Date.now()-lastSwitch<700) return;
-  if(iScale<2.7) return; // 렌즈 스위칭 임계 2.7x (유저 지시)
+  if(iScale<2.9) return; // 렌즈 스위칭 임계 2.9x (유저 지시) — 2.9까지 렌즈 내 줌 지원
   // 커서 아래 실제 디자인 타일로 목적지 판정 (화면중앙·사각형 어림 금지)
   const X=px??innerWidth/2, Y=py??innerHeight/2;
   const el=document.elementFromPoint(X,Y);
