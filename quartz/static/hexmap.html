@@ -8298,10 +8298,12 @@ function bindBoard(root, parts){
     .sort((a,b)=>((a.created||'')+a.slug).localeCompare((b.created||'')+b.slug));
   // 디자인의 lineage-node:<slug> 카드에 라이브 노트 결속; 못 찾으면 클릭만 살림
   const seen=new Set();
+  const norm=s=>String(s).toLowerCase().replace(/[-_\s]/g,'');
   allName(root,'^="lineage-node:"').forEach(el=>{
     const slug=el.getAttribute('data-pencil-name').split(':')[1];
-    const n=ns.find(x=>x.slug===slug||x.slug.replace(/-/g,'')===slug.replace(/-/g,''))
-          ||D.notes.find(x=>x.slug===slug);
+    const b=norm(slug);
+    const n=ns.find(x=>{const a=norm(x.slug); return a===b||a.startsWith(b)||b.startsWith(a);})
+          ||D.notes.find(x=>norm(x.slug)===b);
     el.dataset.hxLink=1;
     if(n){ seen.add(n.slug); el.addEventListener('click',()=>openLedger(root,n)); }
   });
@@ -8333,7 +8335,8 @@ function bindBoard(root, parts){
       const c=proto.cloneNode(true);
       c.setAttribute('data-pencil-name','lineage-node:'+n.slug);
       c.style.left=cols[d]+'px'; c.style.top=top+'px';
-      const t=c.querySelector('div,span'); if(t) t.textContent=n.title.slice(0,14);
+      const t=c.querySelector('div,span');
+      if(t){ t.textContent=n.title.slice(0,14); t.style.whiteSpace='nowrap'; t.style.width='auto'; }
       c.dataset.hxLink=1; c.addEventListener('click',()=>openLedger(root,n));
       field.appendChild(c);
     });
