@@ -87,6 +87,8 @@ def scan():
                     summary = sm.group(1).strip()
                 note = {
                     "comm": comm, "mod": d.name, "slug": slug,
+                    "node_id": fm_get(fm, "node_id"),
+                    "revision": fm_get(fm, "revision"),
                     "title": fm_get(fm, "title") or slug,
                     "type": fm_get(fm, "type"),
                     "status": fm_get(fm, "status"),
@@ -281,6 +283,13 @@ function renderOverview(){
   for(const comm in D.pills){ if(!D.communities[comm]) continue;
     const [px,py,pw]=D.pills[comm];
     svg.push(pillSvg(px,py,pw,comm,'#/'+comm)); }
+  const regions={};
+  for(const key in tiles){ const comm=key.split('/')[0], [x,y]=tiles[key];
+    if(!regions[comm]) regions[comm]=[x,y,x,y];
+    const r=regions[comm];
+    r[0]=Math.min(r[0],x-100); r[1]=Math.min(r[1],y-100);
+    r[2]=Math.max(r[2],x+100); r[3]=Math.max(r[3],y+100); }
+  window.__regions={kind:'comm', boxes:regions};
   return svg.join('');
 }
 
@@ -301,6 +310,10 @@ function renderCommunity(comm){
       svg.push(tileSvg(x-R,y-R,R*2,fill,n.slug,'#/'+comm+'/'+m.name,'')); }
     svg.push(pillSvg(c[0]-14-m.name.length*5.5, c[1]-R*2.6, 28+m.name.length*11, m.name, '#/'+comm+'/'+m.name));
   }
+  const boxes={};
+  for(const m of mods){ const c=centers[m.name];
+    boxes[m.name]=[c[0]-R*2.8, c[1]-R*2.8, c[0]+R*2.8, c[1]+R*2.8]; }
+  window.__regions={kind:'mod', comm, boxes};
   return svg.join('');
 }
 
@@ -363,7 +376,7 @@ function showLedger(n){
     <div class="col" style="left:714px;width:160px"><h3>TIME</h3>
       valid_from · ${f(n.created)}<br>valid_to · ${n.status==='current'?'<span class="blue">current</span>':f(n.status)}<br>recorded_at · ${f(n.updated)}<br>time_lineage · <span class="missing">미연결</span></div>
     <div class="col" style="left:914px;width:160px"><h3>TRACE</h3>
-      <span class="amber">node_id · 신규 발급</span><br>sources · ${f(n.sources.join('; '))}<br>content_hash · <span class="missing">미연결</span><br>provenance · <span class="missing">미연결</span></div>`;
+      ${n.node_id?`node_id · <span class="blue">${esc(n.node_id)}</span> r${esc(n.revision||'1')}`:'<span class="amber">node_id · 신규 발급</span>'}<br>sources · ${f(n.sources.join('; '))}<br>content_hash · <span class="missing">미연결</span><br>provenance · <span class="missing">미연결</span></div>`;
   el.style.display='block';
 }
 
@@ -431,9 +444,33 @@ function route(){
   legend.innerHTML=legendHtml(legendKind);
   document.getElementById('pathbar').innerHTML=pathbarHtml(crumbs);
   map.querySelectorAll('.lcard').forEach(el=>el.addEventListener('click',()=>showLedger(window.__notes[el.dataset.slug])));
+  window.__lensParts=parts.length===1&&!D.communities[parts[0]]?[]:parts;
+  if(parts.length>=2) window.__regions={kind:'board', comm:parts[0]};
   vb=[0,0,1820,1105]; apply();
 }
 window.addEventListener('hashchange',route);
+
+// 시맨틱 줌 — 임계 배율에서 렌즈 자동 스위칭 (discrete lens 스냅)
+let lastSwitch=0;
+function checkLens(){
+  if(Date.now()-lastSwitch<700) return;
+  const scale=1820/vb[2], cx=vb[0]+vb[2]/2, cy=vb[1]+vb[3]/2;
+  const R=window.__regions||{}, parts=window.__lensParts||[];
+  const hit=boxes=>{ for(const k in boxes){ const b=boxes[k];
+    if(cx>=b[0]&&cx<=b[2]&&cy>=b[1]&&cy<=b[3]) return k; } return null; };
+  let target=null;
+  if(parts.length===0 && R.kind==='comm' && scale>=2.2){
+    const k=hit(R.boxes); if(k) target='#/'+k;
+  } else if(parts.length===1 && R.kind==='mod'){
+    if(scale>=2.4){ const k=hit(R.boxes); if(k) target='#/'+R.comm+'/'+k; }
+    else if(scale<=0.72) target='#/';
+  } else if(parts.length>=2 && scale<=0.72){
+    target='#/'+parts[0];
+  }
+  if(target && '#'+ (location.hash.replace(/^#/,'')||'/') !== target){
+    lastSwitch=Date.now(); location.hash=target;
+  }
+}
 
 // ── 뷰포트 (zoom/pan/minimap 동기화) ──────────────────────────────────────
 const svgEl=document.getElementById('map'), badge=document.getElementById('zbadge');
@@ -443,7 +480,7 @@ function apply(){ svgEl.setAttribute('viewBox',vb.join(' '));
   if(mm){ mm.setAttribute('x',vb[0]); mm.setAttribute('y',vb[1]); mm.setAttribute('width',vb[2]); mm.setAttribute('height',vb[3]); } }
 function zoom(k,ox,oy){ const nw=Math.min(3600,Math.max(450,vb[2]*k));
   const mx=vb[0]+ox*vb[2], my=vb[1]+oy*vb[3];
-  vb=[mx-ox*nw, my-oy*nw*1105/1820, nw, nw*1105/1820]; apply(); }
+  vb=[mx-ox*nw, my-oy*nw*1105/1820, nw, nw*1105/1820]; apply(); checkLens(); }
 svgEl.addEventListener('wheel',e=>{ e.preventDefault(); zoom(e.deltaY>0?1.12:1/1.12, e.offsetX/svgEl.clientWidth, e.offsetY/svgEl.clientHeight); },{passive:false});
 document.getElementById('zin').onclick=()=>zoom(1/1.25,.5,.5);
 document.getElementById('zout').onclick=()=>zoom(1.25,.5,.5);
