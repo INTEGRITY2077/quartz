@@ -262,6 +262,19 @@ function bind(root, key, parts){
   // TYPED EDGES 범례 카드·교차 엣지 데모(선+칩) 제거 (유저 지시 2026-07-16)
   const tl=byName(root,'legend:typed-edges'); if(tl) tl.remove();
   allName(root,'^="xedge"').forEach(el=>el.remove());
+  // 사건 단추 전부: 흰 바탕·검정 글자·merge 크기(24px/15px)·정중앙 (유저 지시)
+  allName(root,'^="lineage-event-button:"').forEach(el=>{
+    el.style.cssText+=';background:#FFFFFF;border:1.2px solid #26221A33;height:24px;width:auto;padding:0 10px;display:flex;align-items:center;justify-content:center;';
+    el.querySelectorAll('div,span').forEach(lb=>{
+      lb.style.cssText+=';color:#26221A;font-size:15px;width:auto;height:auto;line-height:normal;display:block;';
+    });
+  });
+  for(const pfx of ['lg-ev:','lg-type:']){
+    allName(root,'^="'+pfx+'"').forEach(el=>{
+      el.style.cssText+=';background:#FFFFFF;border:1px solid #26221A33;';
+      el.querySelectorAll('div,span').forEach(lb=>{ lb.style.color='#26221A'; });
+    });
+  }
   const fieldCenter=()=>{ const fr=fieldEl.getBoundingClientRect(); return [fr.x+fr.width/2, fr.y+fr.height/2]; };
   const zp=byName(root,'plus'), zm=byName(root,'minus'), zf=byName(root,'fs');
   if(zp){ zp.dataset.hxLink=1; zp.addEventListener('click',()=>zoomAt(1.25, ...fieldCenter())); }
