@@ -311,7 +311,9 @@ addEventListener('hashchange', onRoute);
 
 let lastSwitch=0;
 function zoomAt(k, px, py){
-  const ns=Math.min(4, Math.max(0.2, scale*k));
+  const minS=Math.min(innerWidth/1820, innerHeight/1213); // 하한 = 목업 전체 보기
+  const ns=Math.min(4, Math.max(minS, scale*k));
+  if(ns<=minS+1e-6 && k<1){ fitAll(); semantic(); return; } // 바닥 = 전체 맞춤으로 스냅
   tx=px-(px-tx)*ns/scale; ty=py-(py-ty)*ns/scale;
   scale=ns; applyT(); semantic();
 }
