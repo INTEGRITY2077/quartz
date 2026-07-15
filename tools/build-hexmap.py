@@ -224,8 +224,23 @@ function bind(root, key, parts){
   sks.forEach((k,i)=>{ const kk=k.textContent.trim(); if(stat[kk]!=null&&svs[i]) svs[i].textContent=stat[kk]; });
   // 공통: 대륙 알약·폴더 타일 → 렌즈 라우팅
   for(const comm of ["core","adapters"]){
-    const pill=byName(root,'continent-pill:'+comm)||byName(root,'continent-pill-label:'+comm);
-    if(pill){ pill.dataset.hxLink=1; pill.addEventListener('click',()=>route('#/'+comm)); }
+    const pill=byName(root,'continent-pill:'+comm);
+    const lbl=byName(root,'continent-pill-label:'+comm);
+    if(!pill) continue;
+    // 위치: 대륙 타일들의 실측 중앙 x (높이는 디자인 유지) — 미저장 유실된 개선판 복원 (유저 지시)
+    const modNames=new Set((D.communities[comm]||[]).map(m=>m.name));
+    const xs=allName(root,'^="folder:"').map(e=>{
+      const segs=e.getAttribute('data-pencil-name').split(':');
+      if(segs.length!==2||!modNames.has(segs[1])) return null;
+      const m=(e.getAttribute('class')||'').match(/left-\[(-?[\d.]+)px\]/); return m?parseFloat(m[1])+78:null;
+    }).filter(v=>v!=null);
+    if(xs.length){ pill.style.left=((Math.min(...xs)+Math.max(...xs))/2)+'px'; pill.style.transform='translateX(-50%)'; }
+    // 스타일: merge 단추와 동일 (흰 바탕·하늘색 테두리·검정 글자)
+    pill.style.cssText+=';background:#FFFFFF;border:1.2px solid #1783FF;height:24px;width:auto;padding:0 12px;display:flex;align-items:center;justify-content:center;border-radius:12px;';
+    pill.textContent=comm;
+    pill.style.color='#26221A'; pill.style.font="700 15px 'Roboto Mono',monospace"; pill.style.lineHeight='1';
+    if(lbl) lbl.remove();
+    pill.dataset.hxLink=1; pill.addEventListener('click',()=>route('#/'+comm));
   }
   // 라벨·점은 포인터 투과 — 호버·클릭은 육각 본체(folder/preview)로만 (호버 깜빡임 방지)
   for(const pfx of ['label:','dot:']){
@@ -314,7 +329,7 @@ function bindBoard(root, parts){
   const proto=byName(root,'lineage-node:card-lane-evidence')||allName(root,'^="lineage-node:"')[0];
   if(field&&proto){
     // 좌표는 레이아웃이 아니라 마크업(left-[Npx] 클래스)에서 직접 읽는다 — Tailwind CDN 컴파일 경합 무관
-    const cls=(el,axis)=>{const m=(el.className||'').match(new RegExp(axis+'-\\[(-?[\\d.]+)px\\]')); return m?parseFloat(m[1]):null;};
+    const cls=(el,axis)=>{const m=(el.getAttribute('class')||'').match(new RegExp(axis+'-\\[(-?[\\d.]+)px\\]')); return m?parseFloat(m[1]):null;};
     const px=el=>parseFloat(el.style.left)||cls(el,'left')||0;
     const py=el=>parseFloat(el.style.top)||cls(el,'top')||0;
     // 열 중심 = 날짜 라벨의 중심. 카드 left = 열 중심 - 103 (카드 206 중심 정렬)
