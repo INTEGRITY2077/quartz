@@ -85,6 +85,10 @@ def scan():
                 sm = re.search(r"## 한 줄 요약\s*\n+(.+)", text)
                 if sm:
                     summary = sm.group(1).strip()
+                # 관계는 연결(링크) 절에서만 추출한다 (20_관계-형식 계약)
+                link_section = re.search(r"^## (?:링크|연결)\s*\n(.*?)(?=^## |\Z)",
+                                         text, re.MULTILINE | re.DOTALL)
+                link_src = link_section.group(1) if link_section else ""
                 note = {
                     "comm": comm, "mod": d.name, "slug": slug,
                     "node_id": fm_get(fm, "node_id"),
@@ -100,7 +104,7 @@ def scan():
                     "summary": summary,
                     "path": rel,
                     "url": "/" + rel[:-3],
-                    "links": sorted({m.group(1).strip().rstrip("/") for m in LINK_RE.finditer(text)}),
+                    "links": sorted({m.group(1).strip().rstrip("/") for m in LINK_RE.finditer(link_src)}),
                 }
                 mod_notes.append(note)
                 notes.append(note)
@@ -303,7 +307,8 @@ function renderCommunity(comm){
     centers[m.name]=axial(q*3.4,r*3.4,superCenter[0],superCenter[1],R); }
   for(const m of mods){
     const c=centers[m.name], fill=modColor(m.name);
-    const ns=D.notes.filter(n=>n.comm===comm&&n.mod===m.name);
+    const ns=D.notes.filter(n=>n.comm===comm&&n.mod===m.name)
+      .sort((a,b)=>((a.created||'')+a.slug).localeCompare((b.created||'')+b.slug));
     const g=spiral();
     if(!ns.length){ const [q,r]=g.next().value, [x,y]=axial(q,r,c[0],c[1],R);
       svg.push(tileSvg(x-R,y-R,R*2,fill,m.name,m.url,'')); }
