@@ -8467,9 +8467,9 @@ function zoomAt(k, px, py){
   const u=fr.width/1820; // 화면px -> 필드css px 환산비 (스테이지 배율 포함)
   const lx=Math.min(1820, Math.max(0,(px-fr.x)/u));
   const ly=Math.min(1105, Math.max(0,(py-fr.y)/u));
-  const ns=Math.min(4, Math.max(0.7, iScale*k)); // 하한 0.7x (유저 지시)
-  if(ns<=0.7+1e-6 && k<1){
-    iScale=0.7;
+  const ns=Math.min(4, Math.max(0.6, iScale*k)); // 하한 0.6x (유저 지시)
+  if(ns<=0.6+1e-6 && k<1){
+    iScale=0.6;
     ix=1820*(1-iScale)/2; iy=1105*(1-iScale)/2; // 바닥 도달 = 중앙 정렬 스냅 (구석 매몰 방지)
     applyF();
     // 0.7x는 머무는 배율 — 바닥에서 연속으로 5틱 더 굴릴 때만 상위 렌즈 복귀
@@ -8491,7 +8491,7 @@ wrap.addEventListener('wheel', e=>{
 },{passive:false});
 function semantic(px,py){
   if(Date.now()-lastSwitch<700) return;
-  if(iScale<2.2) return;
+  if(iScale<2.7) return; // 렌즈 스위칭 임계 2.7x (유저 지시)
   // 커서 아래 실제 디자인 타일로 목적지 판정 (화면중앙·사각형 어림 금지)
   const X=px??innerWidth/2, Y=py??innerHeight/2;
   const el=document.elementFromPoint(X,Y);
