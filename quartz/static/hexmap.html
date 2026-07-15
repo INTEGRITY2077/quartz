@@ -8356,13 +8356,15 @@ function bindBoard(root, parts){
   const field=byName(root,'lineage-ledger-field');
   const proto=byName(root,'lineage-node:card-lane-evidence')||allName(root,'^="lineage-node:"')[0];
   if(field&&proto){
-    const px=el=>parseFloat((el.style.left||getComputedStyle(el).left))||0;
-    const py=el=>parseFloat((el.style.top||getComputedStyle(el).top))||0;
+    // 좌표는 레이아웃이 아니라 마크업(left-[Npx] 클래스)에서 직접 읽는다 — Tailwind CDN 컴파일 경합 무관
+    const cls=(el,axis)=>{const m=(el.className||'').match(new RegExp(axis+'-\\[(-?[\\d.]+)px\\]')); return m?parseFloat(m[1]):null;};
+    const px=el=>parseFloat(el.style.left)||cls(el,'left')||0;
+    const py=el=>parseFloat(el.style.top)||cls(el,'top')||0;
     // 열 중심 = 날짜 라벨의 중심. 카드 left = 열 중심 - 103 (카드 206 중심 정렬)
     const centers={};
     allName(root,'^="lineage:date:"').forEach(el=>{
       const d=el.getAttribute('data-pencil-name').split(':')[2];
-      centers[d]=px(el)+(el.offsetWidth||109)/2;
+      centers[d]=px(el)+(cls(el,'w')||109)/2;
     });
     const colKeys=Object.keys(centers).sort();
     const cols={}; colKeys.forEach(d=>cols[d]=centers[d]-103);
