@@ -8277,6 +8277,8 @@ function bind(root, key, parts){
   if(c1) c1.textContent='openarms';
   if(c2) c2.textContent=(parts&&parts.length?' / '+parts.join(' / '):'');
   // 디자인의 줌 컨트롤 배선 (+ / − / ⛶=전체 조망)
+  // TYPED EDGES 범례 카드 제거 (유저 지시 2026-07-16 — 시인성 결함)
+  const tl=byName(root,'legend:typed-edges'); if(tl) tl.remove();
   const fieldCenter=()=>{ const fr=fieldEl.getBoundingClientRect(); return [fr.x+fr.width/2, fr.y+fr.height/2]; };
   const zp=byName(root,'plus'), zm=byName(root,'minus'), zf=byName(root,'fs');
   if(zp){ zp.dataset.hxLink=1; zp.addEventListener('click',()=>zoomAt(1.25, ...fieldCenter())); }
