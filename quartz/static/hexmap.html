@@ -8238,18 +8238,19 @@ function bind(root, key, parts){
     const pill=byName(root,'continent-pill:'+comm)||byName(root,'continent-pill-label:'+comm);
     if(pill){ pill.dataset.hxLink=1; pill.addEventListener('click',()=>route('#/'+comm)); }
   }
-  allName(root,'^="folder:"').forEach(el=>{
+  for(const pfx of ['folder:','preview:','label:','dot:']){
+  allName(root,'^="'+pfx+'"').forEach(el=>{
     const segs=el.getAttribute('data-pencil-name').split(':');
     el.dataset.hxLink=1;
     if(segs.length===2){ // 모듈 타일 → 해당 모듈 board 렌즈
       const mod=segs[1];
       const comm=(D.communities.adapters||[]).some(m=>m.name===mod)?'adapters':'core';
       el.addEventListener('click',()=>route('#/'+comm+'/'+mod));
-    } else { // 노트 타일 → 노트 페이지
-      const n=D.notes.find(x=>x.mod===segs[1]&&x.slug.replace(/-/g,'_')===segs[2]);
+    } else { // 노트 타일 → 노트 페이지 (slug의 -/_ 관용 허용)
+      const n=D.notes.find(x=>x.mod===segs[1]&&x.slug.replace(/-/g,'_')===segs[2].replace(/-/g,'_'));
       if(n) el.addEventListener('click',()=>location.href=n.url);
     }
-  });
+  });}
   // vocab-link 칩·범례 → Vocabulary 노트
   allName(root,'^="lg-"').forEach(el=>{ el.dataset.hxLink=1;
     const t=el.getAttribute('data-pencil-name').replace(/^lg-(ev|type):/,'');
@@ -8379,27 +8380,33 @@ function zoomAt(k, px, py){
   }
   floorHits=0;
   tx=px-(px-tx)*ns/scale; ty=py-(py-ty)*ns/scale;
-  scale=ns; applyT(); semantic();
+  scale=ns; applyT(); semantic(px,py);
 }
 wrap.addEventListener('wheel', e=>{
   e.preventDefault();
   zoomAt(e.deltaY>0?1/1.1:1.1, e.clientX, e.clientY);
 },{passive:false});
-function semantic(){
+function semantic(px,py){
   const base=Math.min(innerWidth/1820, innerHeight/1213);
   if(Date.now()-lastSwitch<700) return;
   const rel=scale/base;
-  if(rel>=2.1){
-    const cx=(innerWidth/2-tx)/scale, cy=(innerHeight/2-ty)/scale;
-    if(lensKey==='overview'){ lastSwitch=Date.now(); route(cx>1120&&cy>580?'#/adapters':'#/core'); }
-    else if(lensKey==='core'||lensKey==='adapters'){
-      const mods=D.communities[lensKey==='adapters'?'adapters':'core']||[];
-      if(mods.length){ lastSwitch=Date.now(); route('#/'+(lensKey==='adapters'?'adapters':'core')+'/'+mods[0].name); }
-    }
-  } else if(rel<=0.62){
-    lastSwitch=Date.now();
-    if(lensKey==='board'||lensKey==='ledger') route('#/'+lensParts[0]);
-    else if(lensKey!=='overview') route('#/');
+  if(rel<2.1) return;
+  // 커서 아래 실제 디자인 타일로 목적지 판정 (화면중앙·사각형 어림 금지)
+  const X=px??innerWidth/2, Y=py??innerHeight/2;
+  const el=document.elementFromPoint(X,Y);
+  const TILE_SEL='[data-pencil-name^="folder:"],[data-pencil-name^="preview:"],[data-pencil-name^="label:"],[data-pencil-name^="dot:"]';
+  const tile=el&&el.closest&&el.closest(TILE_SEL);
+  const modOf=t=>t.getAttribute('data-pencil-name').split(':')[1];
+  if(lensKey==='overview'){
+    let comm=null;
+    if(tile){ const mod=modOf(tile);
+      comm=(D.communities.adapters||[]).some(m=>m.name===mod)?'adapters':'core'; }
+    else { const fx=(X-tx)/scale, fy=(Y-ty)/scale; // 바다 위면 프레임 좌표로
+      comm=(fx>1100&&fy>690)?'adapters':'core'; }
+    lastSwitch=Date.now(); route('#/'+comm);
+  } else if(lensKey==='core'||lensKey==='adapters'){
+    if(!tile) return; // 타일 밖 확대는 렌즈 전환하지 않는다
+    lastSwitch=Date.now(); route('#/'+lensKey+'/'+modOf(tile));
   }
 }
 let drag=null;
