@@ -190,11 +190,26 @@ function mount(key, parts){
     while(fieldEl.firstChild) fieldInner.appendChild(fieldEl.firstChild);
     fieldEl.appendChild(fieldInner);
     fieldEl.style.overflow='hidden';
-    // 배경(바다 패턴)을 확장 캔버스 전체로 늘린다
-    fieldInner.querySelectorAll('[data-pencil-name^="background:"]').forEach(bg=>{
-      bg.style.left=(-PADX)+'px'; bg.style.top=(-PADY)+'px';
-      bg.style.width=(1820+2*PADX)+'px'; bg.style.height=(1105+2*PADY)+'px';
-    });
+    // 배경 격자 = 노드 육각과 동일 격자(R=78, H=135.1, V=117, 노드 중심 위상)로 재생성
+    fieldInner.querySelectorAll('[data-pencil-name^="background:"]').forEach(bg=>bg.remove());
+    const CW=1820+2*PADX, CH=1105+2*PADY, R=78, H=135.1, V=117, X0=878.15+PADX, Y0=390+PADY;
+    let d='';
+    const kMin=Math.floor((0-Y0)/V), kMax=Math.ceil((CH-Y0)/V);
+    for(let k=kMin;k<=kMax;k++){
+      const cy=Y0+k*V, shift=(((k%2)+2)%2)?H/2:0;
+      const mMin=Math.floor((0-X0-shift)/H), mMax=Math.ceil((CW-X0-shift)/H);
+      for(let m=mMin;m<=mMax;m++){
+        const cx=X0+shift+m*H;
+        for(let i=0;i<6;i++){ const a=Math.PI/180*(60*i-30);
+          d+=(i?'L':'M')+(cx+R*Math.cos(a)).toFixed(1)+' '+(cy+R*Math.sin(a)).toFixed(1); }
+        d+='Z';
+      }
+    }
+    const bgsvg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    bgsvg.setAttribute('viewBox',`0 0 ${CW} ${CH}`);
+    bgsvg.style.cssText=`position:absolute;left:${-PADX}px;top:${-PADY}px;width:${CW}px;height:${CH}px;pointer-events:none;`;
+    bgsvg.innerHTML=`<path d="${d}" fill="none" stroke="#6E879329" stroke-width="0.9"/>`;
+    fieldInner.insertBefore(bgsvg, fieldInner.firstChild);
   }
   iScale=1; ix=0; iy=0; applyF();
   fit();
@@ -412,13 +427,17 @@ function semantic(px,py){
     lastSwitch=Date.now(); route('#/'+lensKey+'/'+modOf(tile));
   }
 }
-let drag=null;
-wrap.addEventListener('mousedown',e=>{ if(e.target.closest('[data-hx-link]')) return; drag=[e.clientX,e.clientY]; });
+// 드래그·클릭 공존: 어디서든 팬 시작 가능, 6px 미만 이동은 클릭으로 판정
+let drag=null, dragMoved=0;
+wrap.addEventListener('mousedown',e=>{ drag=[e.clientX,e.clientY]; dragMoved=0; });
 addEventListener('mouseup',()=>drag=null);
 addEventListener('mousemove',e=>{ if(!drag||!fieldEl) return;
+  const dx=e.clientX-drag[0], dy=e.clientY-drag[1];
+  dragMoved+=Math.abs(dx)+Math.abs(dy);
   const u=fieldEl.getBoundingClientRect().width/1820;
-  ix+=(e.clientX-drag[0])/u; iy+=(e.clientY-drag[1])/u;
+  ix+=dx/u; iy+=dy/u;
   drag=[e.clientX,e.clientY]; applyF(); });
+wrap.addEventListener('click',e=>{ if(dragMoved>6){ e.stopPropagation(); e.preventDefault(); } }, true);
 
 onRoute();
 </script></body></html>
