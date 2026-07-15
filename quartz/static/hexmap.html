@@ -8233,6 +8233,11 @@ function mount(key, parts){
     while(fieldEl.firstChild) fieldInner.appendChild(fieldEl.firstChild);
     fieldEl.appendChild(fieldInner);
     fieldEl.style.overflow='hidden';
+    // 배경(바다 패턴)을 확장 캔버스 전체로 늘린다
+    fieldInner.querySelectorAll('[data-pencil-name^="background:"]').forEach(bg=>{
+      bg.style.left=(-PADX)+'px'; bg.style.top=(-PADY)+'px';
+      bg.style.width=(1820+2*PADX)+'px'; bg.style.height=(1105+2*PADY)+'px';
+    });
   }
   iScale=1; ix=0; iy=0; applyF();
   fit();
@@ -8384,13 +8389,23 @@ addEventListener('hashchange', onRoute);
 
 let lastSwitch=0;
 let fieldEl=null, fieldInner=null, iScale=1, ix=0, iy=0;
+const PADX=1820*0.3, PADY=1105*0.3; // 캔버스 사방 30% 여유 (유저 지시)
 function applyF(){
-  // 팬 경계: 필드 내용은 필드 창을 벗어날 수 없다 (배율 1에선 팬 잠김)
-  ix=Math.min(0, Math.max(1820*(1-iScale), ix));
-  iy=Math.min(0, Math.max(1105*(1-iScale), iy));
+  // 팬 경계: 확장 캔버스(-PAD ~ 1820+PAD) 밖은 못 본다 — 배율 1에서도 ±30% 드래그 가능
+  ix=Math.min(iScale*PADX, Math.max(1820-iScale*(1820+PADX), ix));
+  iy=Math.min(iScale*PADY, Math.max(1105-iScale*(1105+PADY), iy));
   if(fieldInner) fieldInner.style.transform=`translate(${ix}px,${iy}px) scale(${iScale})`;
   const zt=stage.querySelector('[data-pencil-name="zt"]');
   if(zt) zt.textContent=iScale.toFixed(1)+'x';
+  // 미니맵 뷰포트 = 확장 캔버스 기준 실시간 추적 (디자인의 viewport 요소 재사용)
+  const vp=stage.querySelector('[data-pencil-name="viewport"]');
+  if(vp){
+    const CW=1820+2*PADX, CH=1105+2*PADY;
+    const vx=(-ix/iScale+PADX)/CW, vy=(-iy/iScale+PADY)/CH;
+    const vw=(1820/iScale)/CW, vh=(1105/iScale)/CH;
+    vp.style.left=(vx*234).toFixed(1)+'px'; vp.style.top=(vy*162).toFixed(1)+'px';
+    vp.style.width=(vw*234).toFixed(1)+'px'; vp.style.height=(vh*162).toFixed(1)+'px';
+  }
 }
 let floorHits=0, lastFloor=0;
 function zoomAt(k, px, py){
@@ -8399,9 +8414,9 @@ function zoomAt(k, px, py){
   const u=fr.width/1820; // 화면px -> 필드css px 환산비 (스테이지 배율 포함)
   const lx=Math.min(1820, Math.max(0,(px-fr.x)/u));
   const ly=Math.min(1105, Math.max(0,(py-fr.y)/u));
-  const ns=Math.min(4, Math.max(1, iScale*k));
-  if(ns<=1+1e-6 && k<1){
-    iScale=1; ix=0; iy=0; applyF();
+  const ns=Math.min(4, Math.max(0.7, iScale*k)); // 하한 0.7x (유저 지시)
+  if(ns<=0.7+1e-6 && k<1){
+    iScale=0.7; applyF();
     // 바닥(원본 배율)에서 줌아웃을 이어가면(3틱) 상위 렌즈로 복귀
     floorHits=(Date.now()-lastFloor<800)?floorHits+1:1; lastFloor=Date.now();
     if(floorHits>=3 && Date.now()-lastSwitch>700){
