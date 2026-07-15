@@ -265,7 +265,8 @@ function bind(root, key, parts){
   // 사건 단추 전부: 흰 바탕·검정 글자·merge 크기(24px/15px)·정중앙 (유저 지시)
   // 좌표 = 관계 카드쌍의 정확한 중점 (선 위 정중앙, 선은 양옆으로 이어져 보임)
   // 단추 = 선 중점 정중앙 (선은 양옆으로 관통해 보인다)
-  const CHIP_POS={supersede:[933,193],split:[1048,543],derive:[1423,294],revise:[1163,723],retire:[1553,606],reclassify:[1553,726]};
+  // revise는 선이 짧아(카드 간극 54px) 단추가 선을 삼킴 — 선 위로 올린다. 긴 선은 중점 유지.
+  const CHIP_POS={supersede:[933,193],split:[1048,543],derive:[1423,294],revise:[1163,677],retire:[1553,606],reclassify:[1553,726]};
   allName(root,'^="lineage-event-button:"').forEach(el=>{
     el.style.cssText+=';background:#FFFFFF;border:1.2px solid #1783FF;height:24px;width:auto;padding:0 10px;display:flex;align-items:center;justify-content:center;';
     el.querySelectorAll('div,span').forEach(lb=>{
