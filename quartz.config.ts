@@ -67,7 +67,9 @@ const config: QuartzConfig = {
       Plugin.ObsidianFlavoredMarkdown({ enableInHtmlEmbed: false }),
       Plugin.GitHubFlavoredMarkdown(),
       Plugin.TableOfContents(),
-      Plugin.CrawlLinks({ markdownLinkResolution: "shortest" }),
+      // 위키 링크는 전부 콘텐츠 루트 기준 전체 경로로 저작된다 — absolute가 정본.
+      // ("shortest"는 우리 링크를 미해석 상대경로로 흘려 전 사이트 참조가 깨졌다, 2026-07-16)
+      Plugin.CrawlLinks({ markdownLinkResolution: "absolute" }),
       Plugin.Description(),
       Plugin.Latex({ renderEngine: "katex" }),
     ],
