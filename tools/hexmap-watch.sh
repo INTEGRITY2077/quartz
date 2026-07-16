@@ -14,7 +14,10 @@ while true; do
     if bash sync-wiki.sh > /tmp/hexmap-sync.log 2>&1; then
       cp -f quartz/static/hexmap.html public/static/hexmap.html 2>/dev/null || true
       echo "$latest" > "$STAMP"
-      echo "$(date '+%F %T') rebuilt (wiki change) — $(tail -1 /tmp/hexmap-sync.log)"
+      # DrvFs에서 quartz 워처가 변경을 못 봐 메모리 구판을 서빙한다 — 서버 재기동이 배포다
+      tmux kill-session -t quartz-web 2>/dev/null
+      tmux new-session -d -s quartz-web 'cd /mnt/d/0_PROJECT/quartz-web && npx quartz build --serve --port 8080 2>&1 | tee /tmp/quartz-serve.log'
+      echo "$(date '+%F %T') rebuilt+served (wiki change) — $(tail -1 /tmp/hexmap-sync.log)"
     else
       echo "$(date '+%F %T') sync FAILED — $(tail -2 /tmp/hexmap-sync.log | head -1)"
     fi
