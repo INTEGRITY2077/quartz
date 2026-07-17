@@ -163,9 +163,67 @@ const byName = (root,n)=>root.querySelector(`[data-pencil-name="${CSS.escape(n)}
 const allName = (root,sel)=>[...root.querySelectorAll(`[data-pencil-name${sel}]`)];
 window.__notes={}; D.notes.forEach(n=>window.__notes[n.comm+'/'+n.mod+'/'+n.slug]=n);
 
+// HEX_LATTICE_MODEL_START
+const HEX_RADIUS=78;
+const HEX_STEP_X=135.1;
+const HEX_STEP_Y=117;
+const HEX_ORIGIN_X=878.15;
+const HEX_ORIGIN_Y=390;
+const WIKIGRAPH_LOGO_PATH='M10 0L18.66 5V15L10 20L1.34 15V5ZM10 0V10M1.34 10H18.66M10 10L1.34 15M10 10L18.66 15M10 10V20';
+function latticePhaseForLens(key){
+  return key==='core'?HEX_STEP_X/2:0;
+}
+function hexCenter(column,row,phaseX=HEX_STEP_X/2){
+  const evenRow=((row%2)+2)%2===0;
+  const shift=evenRow?phaseX:HEX_STEP_X/2-phaseX;
+  const x=HEX_ORIGIN_X+column*HEX_STEP_X+shift;
+  const y=HEX_ORIGIN_Y+row*HEX_STEP_Y;
+  return {x:Math.round(x*100)/100,y:Math.round(y*100)/100};
+}
+function buildTriangulatedHexLattice(width,height,padX,padY,phaseX=HEX_STEP_X/2){
+  const halfX=HEX_STEP_X/2, halfY=HEX_STEP_Y/3;
+  const centers=[];
+  let outlinePath='', spokePath='';
+  const minRow=Math.floor((-padY-HEX_ORIGIN_Y-HEX_RADIUS)/HEX_STEP_Y)-1;
+  const maxRow=Math.ceil((height+padY-HEX_ORIGIN_Y+HEX_RADIUS)/HEX_STEP_Y)+1;
+  const minColumn=Math.floor((-padX-HEX_ORIGIN_X-HEX_RADIUS)/HEX_STEP_X)-2;
+  const maxColumn=Math.ceil((width+padX-HEX_ORIGIN_X+HEX_RADIUS)/HEX_STEP_X)+2;
+  for(let row=minRow;row<=maxRow;row++){
+    for(let column=minColumn;column<=maxColumn;column++){
+      const world=hexCenter(column,row,phaseX);
+      if(world.x<-padX-HEX_RADIUS||world.x>width+padX+HEX_RADIUS) continue;
+      if(world.y<-padY-HEX_RADIUS||world.y>height+padY+HEX_RADIUS) continue;
+      const cx=world.x+padX, cy=world.y+padY;
+      const vertices=[
+        [cx,cy-HEX_RADIUS],
+        [cx+halfX,cy-halfY],
+        [cx+halfX,cy+halfY],
+        [cx,cy+HEX_RADIUS],
+        [cx-halfX,cy+halfY],
+        [cx-halfX,cy-halfY],
+      ];
+      centers.push({x:world.x,y:world.y,column,row});
+      outlinePath+='M'+vertices.map(([x,y])=>`${x.toFixed(2)} ${y.toFixed(2)}`).join('L')+'Z';
+      for(const [x,y] of vertices) spokePath+=`M${cx.toFixed(2)} ${cy.toFixed(2)}L${x.toFixed(2)} ${y.toFixed(2)}`;
+    }
+  }
+  return {centers,outlinePath,spokePath};
+}
+const latticeCache=new Map();
+function cachedLatticeForLens(key,width,height,padX,padY){
+  const phase=latticePhaseForLens(key);
+  const cacheKey=[width,height,padX,padY,phase].join(':');
+  if(!latticeCache.has(cacheKey)){
+    latticeCache.set(cacheKey,buildTriangulatedHexLattice(width,height,padX,padY,phase));
+  }
+  return latticeCache.get(cacheKey);
+}
+// HEX_LATTICE_MODEL_END
+
 // ── 렌즈 스테이지: 디자인 프레임 clone + 스케일 ──────────────────────────
 const stage=document.getElementById('stage'), wrap=document.getElementById('stage-wrap');
 let scale=1, tx=0, ty=0, lensKey='overview', lensParts=[];
+let pendingCamera=null;
 function fitAll(){ scale=Math.min(innerWidth/1820, innerHeight/1213); tx=(innerWidth-1820*scale)/2; ty=(innerHeight-1213*scale)/2; applyT(); }
 function fit(){ // 초기 뷰 = 폭 맞춤: 목업 한 장이 통째로 보인다. 세로 여유가 있으면 수직 중앙.
   scale=innerWidth/1820;
@@ -174,12 +232,24 @@ function applyT(){ stage.style.transform=`translate(${tx}px,${ty}px) scale(${sca
 addEventListener('resize', fit);
 
 function mount(key, parts){
+  const cameraHandoff=pendingCamera;
+  pendingCamera=null;
+  const sourceLens=cameraHandoff&&cameraHandoff.sourceLens;
+  const outgoingRoot=cameraHandoff&&stage.firstElementChild;
   lensKey=key; lensParts=parts||[];
+  if(!cameraHandoff){
+    if(wheelFrame){ cancelAnimationFrame(wheelFrame); wheelFrame=0; }
+    wheelDelta=0; wheelX=0; wheelY=0;
+  }
   stage.innerHTML='';
   stage.appendChild(document.getElementById('lens-'+key).content.cloneNode(true));
-  while(stage.children.length>1) stage.children[1].remove(); // 루트는 프레임 1개만 — 파서 잔여 조각 방어
   const root=stage.firstElementChild;
   root.style.position='absolute'; root.style.left='0px'; root.style.top='0px';
+  if(outgoingRoot){
+    outgoingRoot.style.pointerEvents='none';
+    outgoingRoot.style.zIndex='1';
+    stage.appendChild(outgoingRoot);
+  }
   bind(root, key, parts);
   // 줌은 필드 내부만: 필드 자식을 래퍼로 감싸 래퍼에만 변환을 건다 (크롬 고정)
   fieldEl=root.querySelector('[data-pencil-name="hex-field"],[data-pencil-name="lineage-ledger-field"]');
@@ -190,34 +260,71 @@ function mount(key, parts){
     while(fieldEl.firstChild) fieldInner.appendChild(fieldEl.firstChild);
     fieldEl.appendChild(fieldInner);
     fieldEl.style.overflow='hidden';
-    // 배경 격자 = 노드 육각과 동일 격자(R=78, H=135.1, V=117, 노드 중심 위상)로 재생성
+    // 배경과 노드는 같은 격자 모델을 사용한다. 각 배경 육각은 여섯 삼각형으로 분할된다.
     fieldInner.querySelectorAll('[data-pencil-name^="background:"]').forEach(bg=>bg.remove());
-    const CW=1820+2*PADX, CH=1105+2*PADY, R=78, H=135.1, V=117, X0=878.15+PADX, Y0=390+PADY;
-    let d='';
-    const kMin=Math.floor((0-Y0)/V), kMax=Math.ceil((CH-Y0)/V);
-    for(let k=kMin;k<=kMax;k++){
-      const cy=Y0+k*V, shift=(((k%2)+2)%2)?H/2:0;
-      const mMin=Math.floor((0-X0-shift)/H), mMax=Math.ceil((CW-X0-shift)/H);
-      for(let m=mMin;m<=mMax;m++){
-        const cx=X0+shift+m*H;
-        for(let i=0;i<6;i++){ const a=Math.PI/180*(60*i-30);
-          d+=(i?'L':'M')+(cx+R*Math.cos(a)).toFixed(1)+' '+(cy+R*Math.sin(a)).toFixed(1); }
-        d+='Z';
-      }
-    }
+    const CW=1820+2*PADX, CH=1105+2*PADY;
+    const lattice=cachedLatticeForLens(key,1820,1105,PADX,PADY);
     const bgsvg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    bgsvg.setAttribute('data-pencil-name','background:runtime-triangulated-lattice');
+    bgsvg.setAttribute('data-wikigraph-lattice','triangulated');
     bgsvg.setAttribute('viewBox',`0 0 ${CW} ${CH}`);
     bgsvg.style.cssText=`position:absolute;left:${-PADX}px;top:${-PADY}px;width:${CW}px;height:${CH}px;pointer-events:none;`;
-    bgsvg.innerHTML=`<path d="${d}" fill="none" stroke="#6E879329" stroke-width="0.9"/>`;
+    bgsvg.innerHTML=`<path data-wikigraph-layer="outlines" d="${lattice.outlinePath}" fill="none" stroke="#6E879329" stroke-width="0.9"/><path data-wikigraph-layer="triangle-spokes" d="${lattice.spokePath}" fill="none" stroke="#6E87931F" stroke-width="0.75"/>`;
     fieldInner.insertBefore(bgsvg, fieldInner.firstChild);
+    const prewarm=()=>cachedLatticeForLens(key==='core'?'overview':'core',1820,1105,PADX,PADY);
+    if('requestIdleCallback' in window) requestIdleCallback(prewarm,{timeout:800});
+    else setTimeout(prewarm,0);
   }
-  iScale=1; ix=0; iy=0; applyF();
+  const camera=cameraHandoff
+    ? cameraForLensSwitch(cameraHandoff.camera,sourceLens,key,cameraHandoff.focus)
+    : initialCameraForLens(key);
+  iScale=camera.scale; ix=camera.x; iy=camera.y; applyF();
+  if(outgoingRoot){
+    requestAnimationFrame(()=>{
+      outgoingRoot.style.transition='opacity 100ms linear';
+      outgoingRoot.style.opacity='0';
+      setTimeout(()=>outgoingRoot.remove(),100);
+    });
+  }
+  if(document.readyState==='complete') requestAnimationFrame(applyF);
+  else addEventListener('load',applyF,{once:true});
   fit();
 }
 
 // ── 데이터 결속 (디자인은 불변, 텍스트·클릭·증식만) ─────────────────────
 function setText(el, s){ if(!el) return; const t=el.matches('span,div,p')?el:el; t.textContent=s; }
+function applyWikiGraphNaming(root,key){
+  const viewName=viewNameForLens(key);
+  const logo=root.querySelector('[data-pencil-name="logo"]');
+  if(logo){
+    logo.setAttribute('viewBox','0 0 20 20');
+    logo.removeAttribute('data-icon-name');
+    logo.removeAttribute('data-icon-set');
+    logo.setAttribute('role','img');
+    logo.setAttribute('aria-label','WikiGraph rooted hex logo');
+    logo.innerHTML=`<path d="${WIKIGRAPH_LOGO_PATH}" fill="none" stroke="#26221A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  }
+  const wordmark=root.querySelector('[data-pencil-name="wordmark"]');
+  if(wordmark){
+    wordmark.textContent='WikiGraph';
+    wordmark.setAttribute('aria-label',`WikiGraph ${viewName}`);
+    const label=document.createElement('span');
+    label.setAttribute('data-pencil-name','view-name');
+    label.textContent=viewName;
+    label.style.cssText="margin-left:8px;color:#1783FF;font:600 10px/1 'Inter',system-ui,sans-serif;letter-spacing:.25px;vertical-align:middle;";
+    wordmark.appendChild(label);
+  }
+  root.querySelectorAll('[data-pencil-name="s"]').forEach(row=>{
+    const statKey=row.querySelector('[data-pencil-name="sk"]');
+    if(statKey&&statKey.textContent.trim()==='layout'){
+      const statValue=row.querySelector('[data-pencil-name="sv"]');
+      if(statValue) statValue.textContent=viewName;
+    }
+  });
+  document.title=`WikiGraph — ${viewName}`;
+}
 function bind(root, key, parts){
+  applyWikiGraphNaming(root,key);
   // 공통: stats 결속 (sk=키, sv=값 쌍 순서 준수)
   const svs=allName(root,'="sv"'), sks=allName(root,'="sk"');
   const stat={"notes":D.totals.notes, "modules":D.totals.modules};
@@ -300,7 +407,7 @@ function bind(root, key, parts){
   const fieldCenter=()=>{ const fr=fieldEl.getBoundingClientRect(); return [fr.x+fr.width/2, fr.y+fr.height/2]; };
   const zp=byName(root,'plus'), zm=byName(root,'minus'), zf=byName(root,'fs');
   if(zp){ zp.dataset.hxLink=1; zp.addEventListener('click',()=>zoomAt(1.25, ...fieldCenter())); }
-  if(zm){ zm.dataset.hxLink=1; zm.addEventListener('click',()=>zoomAt(1/1.25, ...fieldCenter())); }
+  if(zm){ zm.dataset.hxLink=1; zm.addEventListener('click',()=>zoomAt(1/1.25, ...fieldCenter(),120)); }
   if(zf){ zf.dataset.hxLink=1; zf.addEventListener('click',()=>{ iScale=1; ix=0; iy=0; applyF(); }); }
   if(key==='board'||key==='ledger') bindBoard(root, parts);
   // footer 우측에 sync 시각
@@ -415,10 +522,87 @@ addEventListener('hashchange', onRoute);
 let lastSwitch=0;
 let fieldEl=null, fieldInner=null, iScale=1, ix=0, iy=0;
 const PADX=1820*0.3, PADY=1105*0.3; // 캔버스 사방 30% 여유 (유저 지시)
+// CAMERA_MODEL_START
+const CAMERA_WIDTH=1820, CAMERA_HEIGHT=1105, CAMERA_MIN_SCALE=0.6;
+const HEX_VIEW_MIN_SCALE=0.7, HEX_VIEW_MAX_SCALE=2.6, EVOLUTION_VIEW_MAX_SCALE=4;
+const WHEEL_FRAME_DELTA=120, WHEEL_ZOOM_MULTIPLIER=3, CAMERA_NON_STRICT_MARGIN_RATIO=0.12;
+function scaleBoundsForLens(key){
+  return (key==='board'||key==='ledger')
+    ? {min:CAMERA_MIN_SCALE,max:EVOLUTION_VIEW_MAX_SCALE}
+    : {min:HEX_VIEW_MIN_SCALE,max:HEX_VIEW_MAX_SCALE};
+}
+function clampScaleForLens(key,scale){
+  const bounds=scaleBoundsForLens(key);
+  return Math.min(bounds.max,Math.max(bounds.min,scale));
+}
+function clampCameraAxis(value,min,max){
+  return min>max?(min+max)/2:Math.min(max,Math.max(min,value));
+}
+function clampCamera(scale,x,y,marginRatio=0){
+  const minX=CAMERA_WIDTH-scale*(CAMERA_WIDTH+CAMERA_WIDTH*(0.3+marginRatio));
+  const maxX=scale*(CAMERA_WIDTH*(0.3+marginRatio));
+  const minY=CAMERA_HEIGHT-scale*(CAMERA_HEIGHT+CAMERA_HEIGHT*(0.3+marginRatio));
+  const maxY=scale*(CAMERA_HEIGHT*(0.3+marginRatio));
+  return {scale,x:clampCameraAxis(x,minX,maxX),y:clampCameraAxis(y,minY,maxY)};
+}
+function cameraStep(scale,x,y,nextScale,pointerX,pointerY,minScale=CAMERA_MIN_SCALE){
+  const pointerTargetX=pointerX-(pointerX-x)*nextScale/scale;
+  const pointerTargetY=pointerY-(pointerY-y)*nextScale/scale;
+  return clampCamera(nextScale,pointerTargetX,pointerTargetY,CAMERA_NON_STRICT_MARGIN_RATIO);
+}
+function wheelFactor(deltaY){
+  if(!deltaY) return 1;
+  const normalized=Math.min(120,Math.max(-120,deltaY));
+  return Math.exp(-normalized*Math.log(1.1)*WHEEL_ZOOM_MULTIPLIER/120);
+}
+function takeWheelDelta(deltaY){
+  return Math.min(WHEEL_FRAME_DELTA,Math.max(-WHEEL_FRAME_DELTA,deltaY));
+}
+function shouldExitFloor(scale,minScale,deltaY){
+  return scale<=minScale+1e-6 && deltaY>0;
+}
+function initialCameraForLens(key){
+  const scale=(key==='board'||key==='ledger')?0.8:1;
+  return clampCamera(scale,CAMERA_WIDTH*(1-scale)/2,CAMERA_HEIGHT*(1-scale)/2);
+}
+function isHexViewLens(key){
+  return key==='overview'||key==='core'||key==='adapters';
+}
+function cameraForLensSwitch(camera,sourceLens,targetLens,focus=null){
+  if((sourceLens==='core'||sourceLens==='adapters')&&targetLens==='overview'){
+    return cameraStep(
+      camera.scale,
+      camera.x,
+      camera.y,
+      1,
+      CAMERA_WIDTH/2,
+      CAMERA_HEIGHT/2,
+      HEX_VIEW_MIN_SCALE,
+    );
+  }
+  if(sourceLens==='overview'&&(targetLens==='core'||targetLens==='adapters')){
+    if(!focus) return initialCameraForLens(targetLens);
+    const entryScale=1;
+    const worldX=(focus.x-camera.x)/camera.scale;
+    const worldY=(focus.y-camera.y)/camera.scale;
+    return clampCamera(
+      entryScale,
+      focus.x-worldX*entryScale,
+      focus.y-worldY*entryScale,
+      CAMERA_NON_STRICT_MARGIN_RATIO,
+    );
+  }
+  if(isHexViewLens(sourceLens)&&isHexViewLens(targetLens)){
+    return {scale:camera.scale,x:camera.x,y:camera.y};
+  }
+  return initialCameraForLens(targetLens);
+}
+function viewNameForLens(key){
+  return (key==='board'||key==='ledger')?'Evolution View':'Hex View';
+}
+// CAMERA_MODEL_END
 function applyF(){
   // 팬 경계: 확장 캔버스(-PAD ~ 1820+PAD) 밖은 못 본다 — 배율 1에서도 ±30% 드래그 가능
-  ix=Math.min(iScale*PADX, Math.max(1820-iScale*(1820+PADX), ix));
-  iy=Math.min(iScale*PADY, Math.max(1105-iScale*(1105+PADY), iy));
   if(fieldInner) fieldInner.style.transform=`translate(${ix}px,${iy}px) scale(${iScale})`;
   const zt=stage.querySelector('[data-pencil-name="zt"]');
   if(zt) zt.textContent=iScale.toFixed(1)+'x';
@@ -432,44 +616,63 @@ function applyF(){
     vp.style.boxSizing='border-box'; vp.style.margin='0'; vp.style.transform='none';
     const x0=Math.max(0, -ix/iScale), x1=Math.min(1820, (-ix+1820)/iScale);
     const y0=Math.max(0, -iy/iScale), y1=Math.min(1105, (-iy+1105)/iScale);
-    vp.style.left=(x0/1820*234).toFixed(1)+'px'; vp.style.top=(y0/1105*162).toFixed(1)+'px';
-    vp.style.width=((x1-x0)/1820*234).toFixed(1)+'px'; vp.style.height=((y1-y0)/1105*162).toFixed(1)+'px';
+    const mapW=mm.clientWidth, mapH=mm.clientHeight;
+    vp.style.left=(x0/1820*mapW).toFixed(1)+'px'; vp.style.top=(y0/1105*mapH).toFixed(1)+'px';
+    vp.style.width=((x1-x0)/1820*mapW).toFixed(1)+'px'; vp.style.height=((y1-y0)/1105*mapH).toFixed(1)+'px';
   }
 }
-let floorHits=0, lastFloor=0;
-function zoomAt(k, px, py){
+function zoomAt(k, px, py, zoomOutIntent=0){
   if(!fieldEl) return;
   const fr=fieldEl.getBoundingClientRect();
   const u=fr.width/1820; // 화면px -> 필드css px 환산비 (스테이지 배율 포함)
   const lx=Math.min(1820, Math.max(0,(px-fr.x)/u));
   const ly=Math.min(1105, Math.max(0,(py-fr.y)/u));
-  const ns=Math.min(4, Math.max(0.6, iScale*k)); // 하한 0.6x (유저 지시)
-  if(ns<=0.6+1e-6 && k<1){
-    iScale=0.6;
-    ix=1820*(1-iScale)/2; iy=1105*(1-iScale)/2; // 바닥 도달 = 중앙 정렬 스냅 (구석 매몰 방지)
-    applyF();
-    // 0.7x는 머무는 배율 — 바닥에서 연속으로 5틱 더 굴릴 때만 상위 렌즈 복귀
-    floorHits=(Date.now()-lastFloor<500)?floorHits+1:1; lastFloor=Date.now();
-    if(floorHits>=5 && Date.now()-lastSwitch>700){
-      floorHits=0; lastSwitch=Date.now();
-      if(lensKey==='board'||lensKey==='ledger') route('#/'+lensParts[0]);
-      else if(lensKey!=='overview') route('#/');
+  const bounds=scaleBoundsForLens(lensKey);
+  const exitFloor=shouldExitFloor(iScale,bounds.min,zoomOutIntent);
+  const ns=clampScaleForLens(lensKey,iScale*k);
+  const next=cameraStep(iScale,ix,iy,ns,lx,ly,bounds.min);
+  iScale=next.scale; ix=next.x; iy=next.y; applyF();
+  if(ns<=bounds.min+1e-6 && k<1){
+    if(exitFloor && Date.now()-lastSwitch>700){
+      lastSwitch=Date.now();
+      if(lensKey==='board'||lensKey==='ledger'){
+        route('#/'+lensParts[0]);
+      } else if(lensKey!=='overview'){
+        if(wheelFrame){ cancelAnimationFrame(wheelFrame); wheelFrame=0; }
+        wheelDelta=0;
+        pendingCamera={sourceLens:lensKey,camera:{scale:iScale,x:ix,y:iy}};
+        route('#/');
+      }
     }
     return;
   }
-  floorHits=0;
-  ix=lx-(lx-ix)*ns/iScale; iy=ly-(ly-iy)*ns/iScale;
-  iScale=ns; applyF(); semantic(px,py);
+  semantic(px,py);
+}
+let wheelFrame=0, wheelDelta=0, wheelX=0, wheelY=0;
+function flushWheel(){
+  wheelFrame=0;
+  const delta=takeWheelDelta(wheelDelta);
+  wheelDelta-=delta;
+  zoomAt(wheelFactor(delta),wheelX,wheelY,Math.max(0,delta));
+  if(Math.abs(wheelDelta)>0.01) wheelFrame=requestAnimationFrame(flushWheel);
 }
 wrap.addEventListener('wheel', e=>{
   e.preventDefault();
-  zoomAt(e.deltaY>0?1/1.1:1.1, e.clientX, e.clientY);
+  const unit=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;
+  wheelDelta+=e.deltaY*unit; wheelX=e.clientX; wheelY=e.clientY;
+  if(!wheelFrame) wheelFrame=requestAnimationFrame(flushWheel);
 },{passive:false});
 function semantic(px,py){
   if(Date.now()-lastSwitch<700) return;
-  if(iScale<2.9) return; // 렌즈 스위칭 임계 2.9x (유저 지시) — 2.9까지 렌즈 내 줌 지원
+  if(iScale<scaleBoundsForLens(lensKey).max-1e-6) return;
   // 커서 아래 실제 디자인 타일로 목적지 판정 (화면중앙·사각형 어림 금지)
   const X=px??innerWidth/2, Y=py??innerHeight/2;
+  const fr=fieldEl.getBoundingClientRect();
+  const unit=fr.width/CAMERA_WIDTH;
+  const focus={
+    x:Math.min(CAMERA_WIDTH,Math.max(0,(X-fr.x)/unit)),
+    y:Math.min(CAMERA_HEIGHT,Math.max(0,(Y-fr.y)/unit)),
+  };
   const el=document.elementFromPoint(X,Y);
   const TILE_SEL='[data-pencil-name^="folder:"],[data-pencil-name^="preview:"],[data-pencil-name^="label:"],[data-pencil-name^="dot:"]';
   const tile=el&&el.closest&&el.closest(TILE_SEL);
@@ -480,9 +683,15 @@ function semantic(px,py){
       comm=(D.communities.adapters||[]).some(m=>m.name===mod)?'adapters':'core'; }
     else { const fx=(X-tx)/scale, fy=(Y-ty)/scale; // 바다 위면 프레임 좌표로
       comm=(fx>1100&&fy>690)?'adapters':'core'; }
+    if(wheelFrame){ cancelAnimationFrame(wheelFrame); wheelFrame=0; }
+    wheelDelta=0;
+    pendingCamera={sourceLens:lensKey,camera:{scale:iScale,x:ix,y:iy},focus};
     lastSwitch=Date.now(); route('#/'+comm);
   } else if(lensKey==='core'||lensKey==='adapters'){
     if(!tile) return; // 타일 밖 확대는 렌즈 전환하지 않는다
+    if(wheelFrame){ cancelAnimationFrame(wheelFrame); wheelFrame=0; }
+    wheelDelta=0;
+    pendingCamera={sourceLens:lensKey,camera:{scale:iScale,x:ix,y:iy},focus};
     lastSwitch=Date.now(); route('#/'+lensKey+'/'+modOf(tile));
   }
 }
@@ -494,7 +703,8 @@ addEventListener('mousemove',e=>{ if(!drag||!fieldEl) return;
   const dx=e.clientX-drag[0], dy=e.clientY-drag[1];
   dragMoved+=Math.abs(dx)+Math.abs(dy);
   const u=fieldEl.getBoundingClientRect().width/1820;
-  ix+=dx/u; iy+=dy/u;
+  const bounded=clampCamera(iScale,ix+dx/u,iy+dy/u,CAMERA_NON_STRICT_MARGIN_RATIO);
+  ix=bounded.x; iy=bounded.y;
   drag=[e.clientX,e.clientY]; applyF(); });
 wrap.addEventListener('click',e=>{ if(dragMoved>6){ e.stopPropagation(); e.preventDefault(); } }, true);
 
